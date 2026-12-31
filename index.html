@@ -1,0 +1,753 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PaperSignal · 搜广推论文工作台</title><meta name="description" content="按研究专题阅读工业界搜索、广告和推荐论文，对比模型架构、实验条件与线上效果。"><style>*{box-sizing:border-box}
+:root{--ink:#202126;--muted:#72757e;--border:#e6e6e5;--accent:#e95329;--soft:#fff0e9;--paper:#fff;--bg:#f8f9fa;--font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+body:has(dialog[open]){overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button,a,select{cursor:pointer;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+button,a,.inline{display:inline-flex;align-items:center;gap:7px;justify-content:center}
+button{background:none;padding:0;border:0;white-space:nowrap}
+a{color:#c64017;text-decoration:none}a:hover{text-decoration:underline}
+input,textarea,select{min-width:0;background:white;border:1px solid var(--border);border-radius:9px;padding:10px 12px}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid #ec835d;outline-offset:2px}
+svg{display:block;flex:none}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.35;letter-spacing:-.025em}
+h2{font-size:21px}h3{font-size:17px}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.muted,small{color:var(--muted)}
+small,.small{font-size:12px}
+.mono{font:500 12px/1.4 ui-monospace,"SF Mono",monospace;letter-spacing:.06em}
+.accent{color:var(--accent)}
+header{background:white;border-bottom:1px solid var(--border)}
+.bar,main{width:min(1200px,92%);margin:auto}
+.bar{height:72px;display:flex;align-items:center;gap:clamp(22px,3.6vw,62px)}
+.brand{font:730 22px Arial,sans-serif;letter-spacing:-1.05px;gap:9px}
+nav{height:100%;display:flex;gap:clamp(16px,2.1vw,35px)}
+nav button{position:relative;color:#64666b;font-weight:500;font-size:15px}
+nav button.active{color:var(--accent);font-weight:650}
+nav button.active:after{content:"";background:var(--accent);height:3px;position:absolute;bottom:-1px;left:0;right:0}
+nav button:hover,.icon:hover,.plain:hover{color:var(--accent)}
+.tools{margin-left:auto;gap:16px}
+.search{border-radius:9px;background:#f6f7f8;padding:9px 12px;color:#858891;font-size:13px;width:218px;justify-content:start}
+kbd{margin-left:auto;font:12px var(--font);padding:2px 5px;border:1px solid #dddfe2;border-radius:5px;background:white}
+.icon{height:34px;width:34px;border-radius:8px;color:#636771;flex:none}
+.icon:hover,.search:hover{background:#f1f2f4}
+.btn{border:1px solid var(--border);padding:9px 15px;line-height:1.5;border-radius:9px;background:white;font-weight:500;font-size:14px}
+.btn:hover{background:#f6f6f6;border-color:#d4d4d4}
+.dark{color:white;background:#242427;border-color:#242427}
+.dark:hover{background:#414145;border-color:#414145}
+.orange{color:white;background:var(--accent);border-color:var(--accent)}
+.orange:hover{background:#d64618;border-color:#d64618}
+.selected,.saved{color:var(--accent)}
+.saved svg{fill:currentColor}
+.selected{background:var(--soft);border-color:#ffd6c7}
+button:disabled{opacity:.45;cursor:default}
+main{padding:28px 0 70px}
+.hero{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(110deg,#fff8ee 10%,#fff4e9 45%,#ffe0c5);box-shadow:inset 0 0 0 1px #f2e2d5}
+.hero canvas{position:absolute;right:0;top:0;width:65%;height:100%;pointer-events:none}
+.cover{position:relative;padding:34px 40px 36px;width:max-content;max-width:100%}
+.kicker{color:#b54220;font-weight:600;gap:13px;font-size:13px}
+.vol{display:inline-flex;align-items:center;gap:8px;font:600 13px ui-monospace,monospace;letter-spacing:.06em}
+.vol:before{content:"";border-radius:50%;background:#f35c2c;width:8px;height:8px}
+.kicker .mono{font-size:13px;color:#826c60;letter-spacing:.02em;padding-left:14px;border-left:1px solid #deccc1}
+.hero h1{font-size:clamp(36px,3.45vw,50px);font-weight:750;letter-spacing:-.04em;margin:13px 0 8px}
+.hero p{color:#62564f;font-size:15px;line-height:1.8;max-width:455px}
+.cover .row:last-child{margin-top:24px}
+.cover .btn{padding:10px 17px}
+.cover .btn:not(.dark){background:#ffffff82;border-color:#e1d7cf}
+.cover .btn:hover:not(.dark){background:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 318px;align-items:start;gap:26px;margin-top:28px}
+.heading{margin:0 0 16px}
+.count{font:500 13px ui-monospace,monospace;background:#eaecee;color:#626772;padding:3px 8px;border-radius:6px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px}
+.tabs button{padding:7px 14px;font-size:13px;color:#5f636b;background:white;border-radius:22px;border:1px solid var(--border)}
+.tabs button.active{background:#27282c;color:white;border-color:#27282c}
+.tabs button:not(.active):hover{border-color:#aaa}
+.sort{border:none;background:transparent;padding:5px 2px;color:#62666d;font-size:13px}
+.card,.panel,.reader{background:var(--paper);border:1px solid var(--border);border-radius:16px}
+.card{position:relative;margin-bottom:14px;display:flex;align-items:center;padding:22px;gap:22px;cursor:pointer}
+.card:hover{border-color:#d3d3d3;box-shadow:0 5px 15px #32382f08}
+.tile{width:128px;height:138px;border-radius:11px;align-self:center;flex:none;overflow:hidden}
+.tile svg{height:100%;width:100%}
+.copy{flex:1;min-width:0}
+.card .meta{font-size:12px;gap:9px;color:var(--muted);margin:0 30px 7px 0}
+.meta b{font-size:13px;color:#555960}
+.divider{width:1px;height:12px;background:#ddd}
+.card h3{font-size:19px;letter-spacing:-.02em;line-height:1.48;margin-right:22px}
+.card h3 button{font-weight:650;gap:0;white-space:normal;text-align:left;display:block}
+.card h3 button:hover{color:#cb451e}
+.card p{font-size:14px;line-height:1.75;color:#646870;margin:7px 0 13px;text-wrap:pretty}
+.labels{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tag{font-weight:500;color:#656974;background:#f3f4f6;border-radius:5px;font-size:12px;padding:3px 8px}
+.tag.agent{color:#bb461e;background:#fff0e7}
+.tag.gen{color:#6750ab;background:#f1edff}
+.tag.ad{color:#197768;background:#e6f6f1}
+.stat{color:#147259;font-size:12px;gap:5px;margin-left:auto;font-weight:550}
+.card .bookmark{position:absolute;right:14px;top:15px;color:#92969d}
+.card .bookmark.saved,.card .bookmark:hover{color:var(--accent)}
+.compact .tile,.compact .card p{display:none}
+.compact .card{padding:16px 20px}
+.compact h3{font-size:17px;margin-bottom:10px}
+.tick{color:#18755e}
+.panel{padding:21px 22px;margin-bottom:18px}
+.panel h3{display:flex;gap:9px;align-items:center}
+.ask{background:linear-gradient(145deg,#fff5ee 0%,#fff 55%);border:1px solid #f2dfd3}
+.ask h3 svg,.askbox .icon{color:var(--accent)}
+.askbox{border-radius:12px;background:white;padding:12px 13px 10px;border:1px solid #dfdfdf;margin:17px 0 14px;box-shadow:0 2px 4px #34100606}
+.askbox:focus-within{border-color:#ed926e}
+textarea{width:100%;resize:vertical;display:block}
+.askbox textarea{padding:0;resize:none;border:0;outline:0;line-height:1.7;font-size:14px;background:transparent}
+textarea::placeholder,input::placeholder{color:#96989d}
+.send{width:32px;height:32px;border-radius:9px}
+.suggest{width:100%;justify-content:space-between;font-size:13px;text-align:left;color:#606168;white-space:normal;line-height:1.55;padding:8px 0}
+.suggest:hover{color:var(--accent)}
+.suggest svg{color:#a4a6ac}
+.progress{background:#eeefef;height:6px;border-radius:10px;margin:15px 0 14px;overflow:hidden}
+.progress div{height:100%;background:var(--accent)}
+.panel hr{border:0;border-top:1px solid var(--border);margin:18px 0}
+.archive{margin:12px 0 0;width:100%;text-align:left;justify-content:space-between;padding:8px 0}
+.page{padding-top:12px}
+.page h1{font-size:31px}
+.page>.row{margin-bottom:22px}
+.filters{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.filters input{flex:1;min-width:180px}
+.empty{text-align:center;padding:65px 16px;color:var(--muted);background:white;border:1px dashed #dcdcdc;border-radius:15px}
+.empty p{margin-bottom:14px}
+.reader{max-width:890px;margin:16px auto;padding:44px 64px}
+.reader h1{font-size:32px;margin:16px 0}
+.reader h2{font-size:21px;margin:34px 0 14px;line-height:1.55}
+.reader p,.answer{font-size:16px;line-height:2.02;letter-spacing:.012em;color:#373b43;margin-bottom:16px;overflow-wrap:anywhere}
+.reader .lead{border-left:3px solid var(--accent);background:#fff7f1;padding:17px 21px;margin:22px 0}
+.reader .lead p{margin-bottom:6px;font-weight:600}
+.reader .lead span{display:block;font-size:14px;color:#62574f;margin-top:5px}
+.reader .small{line-height:1.85;font-size:14px}
+.flow{background:#f7f8f9;border-radius:10px;padding:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:550}
+.flow span{color:var(--accent)}
+.model{margin:24px 0 16px;border:1px solid var(--border);border-radius:12px;padding:16px;break-inside:avoid}
+.model strong{font-size:16px}
+.model img{display:block;width:100%;height:auto;cursor:zoom-in;margin:16px auto}
+.model figcaption{border-top:1px solid var(--border);padding-top:12px;line-height:1.9;color:#555960;font-size:14px}
+.model .ref{margin-right:10px;color:#b74620;padding:2px 7px;background:#fff3ec}
+dialog:has(.zoom-view){width:96vw;max-width:1500px;padding:clamp(12px,2vw,24px)}
+.zoom-view{overflow:auto;max-height:68dvh;margin:16px 0;overscroll-behavior:contain}
+.zoom-view img{display:block;margin:auto;width:100%;height:68dvh;object-fit:contain;cursor:zoom-in}
+.zoom-view.expanded img{width:auto;height:auto;min-width:max(150%,1050px);cursor:zoom-out}
+.readbar{margin:auto;max-width:890px}
+.ref{border-radius:6px;padding:5px 10px;background:#f5f6f8;font-size:13px;color:#51545e}
+.ref:hover{color:var(--accent)}
+.refs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.readingNav{border-top:1px solid var(--border);padding-top:22px;margin-top:30px}
+.study{max-width:930px;margin:auto}
+.study .askbox{padding:20px}
+.study .askbox textarea{font-size:17px;min-height:90px}
+.answer{white-space:pre-wrap;font-size:15px;margin:15px 0 0}
+.evidence{padding:18px 0;border-top:1px solid var(--border)}
+.evidence p{margin:7px 0 10px;line-height:1.9}
+.evidence h3{margin-top:5px}
+.tablebox{overflow:auto;margin-top:12px}
+table{border-collapse:collapse;text-align:left;width:100%;min-width:700px}
+td,th{border-bottom:1px solid var(--border);vertical-align:top;padding:14px 12px}
+th{font-size:13px;color:var(--muted);background:var(--bg)}
+.check{display:flex;gap:6px;align-items:center;cursor:pointer;padding:7px 12px;background:#f6f7f9;border-radius:8px}
+.check input{accent-color:var(--accent)}
+dialog{padding:28px;border:1px solid var(--border);border-radius:18px;max-width:min(610px,94%);width:100%;color:inherit;box-shadow:0 16px 80px #1b202223}
+dialog::backdrop{background:#1616195c;backdrop-filter:blur(3px)}
+dialog h3{margin-top:22px}
+dialog p{margin-top:8px;line-height:1.85;color:#626771}
+dialog input{width:100%;margin-top:12px}
+.hit{display:block;white-space:normal;padding:12px;text-align:left;width:100%;border-radius:8px}
+.hit:hover{background:#fff5ed}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);color:white;background:#25272b;z-index:5;padding:10px 18px;border-radius:10px}
+#toast:empty{display:none}
+footer{margin-top:35px;text-align:center;color:#858990;font-size:12px}
+.topic-index h1{margin-bottom:7px}
+.topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px}
+.topic-card{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:23px 26px;color:var(--ink);background:white;border:1px solid var(--border);border-radius:16px}
+.topic-card:hover{text-decoration:none;border-color:#dda58e;box-shadow:0 5px 20px #85391d09}
+.topic-card h2{font-size:23px}
+.topic-card p,.topic-detail p{color:#60646c;line-height:1.85;margin:7px 0 0}
+.topic-art{width:30%;max-width:160px}
+.topic-card>.row:nth-child(2){min-height:88px;flex:1}
+.topic-card>.row:last-child{padding-top:16px;border-top:1px solid var(--border);font-size:13px}
+.orgs{color:#62656e}
+.topic-detail{max-width:1100px;margin:auto}
+.topic-nav{margin-bottom:18px}
+.topic-banner{padding:30px 33px;border-radius:18px;position:relative;background:linear-gradient(115deg,#fff,#fff6ed);border:1px solid #eddfd6;margin-bottom:20px}
+.topic-banner h1{font-size:33px;margin:8px 0 17px}
+.topic-banner p{max-width:74%;font-size:15px}
+.topic-banner .topic-art{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:21%;max-width:240px}
+.topic-columns{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:20px;align-items:start}
+.topic-detail .panel{padding:25px}
+.choices section{padding:21px 0;border-bottom:1px solid var(--border)}
+.choices section:last-child{border:0;padding-bottom:0}
+.choices .row{margin-top:12px;font-size:13px}
+.choices p,.topic-detail .ask p{font-size:15px}
+.timeline{margin:16px 0 0 5px;border-left:1px solid #f7c5b4;padding-left:20px;max-height:400px;overflow-y:auto}
+.timeline div{position:relative;display:grid;justify-items:start;gap:3px;padding-bottom:18px}
+.timeline div:last-child{padding-bottom:0}
+.timeline div:before{content:"";position:absolute;top:6px;left:-20px;width:8px;height:8px;border-radius:50%;background:#ed744b}
+.timeline button{font-weight:650;font-size:16px}
+.timeline span{font-size:13px;color:#646870}
+.next-question{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.paper-topics{margin-top:15px;font-size:13px;color:var(--muted)}
+.paper-topics a{gap:2px}
+@media(max-width:1100px){
+  .bar{gap:30px}.search{width:155px}.grid{grid-template-columns:minmax(0,1fr) 290px;gap:18px}.tile{width:100px;height:124px}.card{gap:16px;padding:18px}.stat{margin-left:0}
+  .hero canvas{width:60%}.hero p{max-width:390px}.card h3{font-size:17px}
+}
+@media(max-width:980px){
+  nav{gap:15px}nav button{font-size:14px}
+  .bar{gap:20px}.topic-card{padding:18px}.topic-card h2{font-size:20px}
+  .search{width:auto}.search span,kbd{display:none}.tools{gap:5px}.grid{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:15px}.hero canvas{width:55%}.cover{padding:30px}.hero p{max-width:355px}
+}
+@media(max-width:800px){
+  .topic-grid,.topic-columns{grid-template-columns:1fr;gap:12px}
+  .topic-columns{gap:0}.topic-card{gap:10px}.topic-card>.row:nth-child(2){min-height:68px}
+  .topic-banner,.topic-detail .panel{padding:19px}.topic-banner h1{font-size:25px}
+  .topic-banner p{max-width:none}.topic-banner .topic-art{width:22%;top:42px}
+  .topic-card .mono{font-size:11px}.topic-card .row{gap:6px}.topic-card>.row:last-child{font-size:12px}
+  .topic-detail h2{font-size:19px}.topic-detail h3{font-size:16px}
+}
+@media(max-width:720px){
+  .bar{height:auto;gap:0;flex-wrap:wrap;padding-top:12px}.brand{font-size:20px}
+  nav{order:3;width:100%;justify-content:space-between;height:49px;gap:4px}
+  nav button{font-size:14px}nav svg{display:none}
+  main{padding-top:16px}.hero{border-radius:14px}.cover{padding:22px 20px 108px}.hero h1{font-size:33px}.hero p{font-size:14px}.hero canvas{width:100%;height:145px;top:auto;bottom:-24px}
+  .kicker,.kicker .mono,.vol{font-size:11px;gap:7px}.kicker .mono{padding-left:8px}
+  .cover .row:last-child{margin-top:16px}.cover .btn{padding:8px 12px;font-size:13px}
+  .grid{margin-top:21px}.tabs button{font-size:12px;padding:6px 10px}.tabs{gap:5px}
+  .tile{width:58px;height:64px;align-self:start;position:absolute;left:15px;top:16px}
+  .card{padding:16px 15px}.card:not(.compact .card) .meta,.card:not(.compact .card) h3{margin-left:70px}
+  .card .meta{gap:6px;font-size:11px;margin-bottom:3px}.card h3{font-size:16px;line-height:1.4;margin-right:18px;min-height:43px}
+  .card p{font-size:13px;margin-top:12px}.card .bookmark{top:9px;right:6px}.tag{font-size:11px}
+  aside{display:block}.reader{padding:22px 18px}.reader h1{font-size:24px}.reader h2{font-size:19px}.reader p{font-size:15px}.panel{padding:18px}.readbar .btn{padding:7px 9px;font-size:12px}
+  .page h1{font-size:25px}.page .filters input{flex-basis:100%}.filters select{padding:9px 7px}
+  .page>.row{gap:8px}.readbar .btn svg{display:none}.flow{gap:6px;font-size:13px}.mono{font-size:11px}
+}
+@media(max-width:370px){nav button{font-size:12px}.topic-index .topic-art{width:23%}}
+@media print{
+  .model img{max-height:55vh;object-fit:contain}
+  header,.readbar,button,.readingNav,#note,.reader h2:has(+textarea),#toast{display:none}
+  body,.reader{background:white}main,.reader{width:100%;max-width:100%;margin:0;padding:0;border:0}
+  .reader h2{break-after:avoid}.reader p{font-size:12pt;line-height:1.7}
+}
+</style></head>
+<body><header></header><main></main><dialog></dialog><div id="toast" role="status"></div>
+<script>const publicSite=true;
+const figures={"2611.01977":"figures/2611.01977v1-fig2.png","2609.20630":"figures/2609.20630v1-fig1.png","2611.24006":"figures/2611.24006v1-fig2.png","2612.35210":"figures/2612.35210v1-fig1.png","2608.29652":"figures/2608.29652v1-fig2.png","2609.01622":"figures/2609.01622v1-fig2.png"};
+const topics=[{"id":"agentic","title":"Agentic 推荐","question":"哪些推荐决策值得交给 Agent？","summary":"快手让 Agent 决定一路召回去找什么，淘宝让它选择整个请求要跑哪些阶段。两者都提前生成决策，在线服务分别读取候选和配置。选择方案前，先确认可以改动的链路范围。","experiment":"固定候选总量和排序模型，先比较固定配额、按意图分档、Agent 动态分配三组。按缓存年龄分桶，联合看独占有效候选、广告主成本和 P99。","followup":"在相同召回预算下，怎样区分需求推断、配额调整和链路裁剪各自带来的收益？"},{"id":"generative","title":"生成式召回","question":"生成器漏掉好候选，应该先改哪一步？","summary":"从查询到候选，误差可能来自编码丢失意图、多目标竞争，或整页回报分错了生成动作。百度、美团和快手分别在这三个位置调整训练信号。先定位错误，再决定是否要改解码器。","experiment":"用同一批请求回放三种损失。分别统计目标物品在前缀剪枝、目标配额截断和去重补位后的存活率。每次只改一处，保留相同总束宽。","followup":"怎样用日志判断生成式召回的瓶颈出在语义编码、多目标冲突还是训练奖励？"},{"id":"ads","title":"广告召回与商业价值","question":"新增候选能否带来可持续的收入增量？","summary":"线索广告用需求推断补充供给，搜索广告用独立策略分配曝光机会，内容广告用会话奖励训练生成器。三类实验分别改变候选来源、目标权重和训练方式。阅读结果时要区分收入、消耗与可计费价值。","experiment":"锁定广告位、竞价和预算，记录每路独占候选从准入到竞价获胜的通过率。收入按千次请求归一，另看广告主有效转化成本、曝光量和低相关曝光率。","followup":"如何在广告召回 A/B 实验中区分曝光增加、预算转移和单位流量效率改善？"},{"id":"semantic-id","title":"Semantic ID 与物品编码","question":"物品编码怎样保留用户意图和商业目标？","summary":"同一条离散编码在三项工作里承担不同职责。ICEGR 在离散化前注入查询信息，UniPolicy 改变生成编码的条件，S2T-PO 在生成后估计各个位置的贡献。它们分别适合排查表征、解码和反馈问题。","experiment":"先按前缀长度统计类目纯度、命中率和新物品覆盖率。冻结编码版本后再比较不同目标前缀与逐位归因，避免把索引变化计入训练收益。","followup":"在已有 Semantic ID 系统里，哪些问题需要重新编码，哪些可以只改训练目标或解码策略？"},{"id":"rl","title":"推荐系统的强化学习","question":"奖励应该分给配置、候选还是单个 token？","summary":"同样使用组内比较，淘宝比较整套链路配置，美团在各个目标内部比较候选，快手再把整页优势拆到解码位置。确定动作粒度后，才能判断奖励模型需要看见多少上下文。","experiment":"冻结起始策略和评估样本，先比较奖励模型对常见动作与低频动作的预测误差。再在相同训练预算下改变归因粒度，用独立时间窗复核转化与退出率。","followup":"这些方案如何构造 GRPO 的比较组，奖励偏差和探索成本分别从哪里来？"},{"id":"evolution","title":"推荐系统的自我改进","question":"怎样让失败经验可靠地影响下一轮决策？","summary":"EvoRec 把历史决策留下来，出错后回放并修正记忆。RecEvolve 把提案和指标写入实验记录，决定保留哪个模型版本。前者要防止旧经验误导新请求，后者要防止反复试验改变评估难度。","experiment":"分开用于提出修正的数据和用于验收的数据。让策略在后一时间窗重跑，比较不写记忆、只追加记忆、允许撤销三组，记录重复失败率与每次有效改进的成本。","followup":"用户级反思和研发级自动实验分别应该记录哪些证据，如何定义回滚条件和独立验收集？"}];
+const issues=[{"date":"2026-12-31","period":"2026.07.01 — 12.31","edition":"半年回顾","headline":"从生成候选到编排链路","summary":"Agent 接手哪些决策？生成式召回如何兼顾相关性与广告收益？","intro":[["先看决策权交给了谁","同样叫 Agent，快手 EvoRec 决定一路广告召回要找什么，淘宝 MARS 决定整条推荐链路怎么跑，Google RecEvolve 决定下一轮训练试什么。前两者把推理放在近线，第三个根本不在请求路径上。三篇都给出线上结果，但被验证的对象分别是新增候选、用户级配置、最终胜出的模型。把三者都归为“大模型在线推荐”会误判成本。"],["生成式召回的分歧在于怎么分配学习信号","百度 ICEGR 先限定哪些商品有资格被比较；美团 UniPolicy 为不同目标保留独立的生成路径；快手 S2T-PO 再把整页反馈拆到每一步解码。对应三个不同故障：商品不对题、多个目标互相抵消、延迟反馈奖错了动作。不要从模型大小开始选方案，先抽样定位候选在哪一环丢失。"],["给广告团队的首个实验","如果只能立一个小项目，建议固定候选总量，选一类有明确搜索信号的请求，比较固定配额和按意图分档的配额。先记录新增有效候选通过精排和竞价的比例，再看每千次请求收入、广告主成本和 P99。若增量候选几乎全被过滤，优先修相关性或资格校验，不急着训练更复杂的 Agent。以上是编辑建议，不是论文结论。"],["选稿边界","这是按首次提交日期回溯的专题选读，并非半年全量清单。优先选取能追到实验设计和一手原文的工作，广告加权、不设搜广推配额。下文的相对变化均来自各自实验，不横向排名。预印本按所读版本标注，未核实官方实现不等于没有开源。"]],"questions":["EvoRec 和 MARS 的决策边界有什么不同？","怎样在固定召回预算下兼顾 CTR 和收入？","哪些方案不需要在线调用大模型？"],"answers":[{"text":"EvoRec 决定“一路召回找什么”，MARS 决定“整个请求怎么跑”。前者在快手把需求、配额和工具选择转成候选，与其他通道共同精排；后者在淘宝缓存一套可执行配置，能让请求跳过部分阶段。两者都避免在实时路径等待语言模型。\n\n若只能改一个召回通道，先试 EvoRec 式的需求补充；若有全链路控制权且瓶颈是算力分配，再测 MARS 式的配置策略。不要把快手广告收入和淘宝场景 GMV 的增幅直接比较。","evidence":[["2611.01977",3,1],["2611.24006",1,2]]},{"text":"先限定相关性，再让不同目标争夺候选名额。参考 ICEGR 的思路，先排除明显不对题的候选；再参考 UniPolicy，分别生成偏向相关性、CTR 和 eCPM 的候选，去重后按固定总量补齐。这是跨论文实验设想，两篇论文没有联合验证这套组合。\n\n建议先固定排序和竞价，比较奖励加和、三路等额、按查询类型动态分额三组。主要看每次搜索收入与点击率，同时检查尾延迟、低相关曝光和商户转化成本。某路增长若只来自重复补位，就不应继续扩大它的配额。","evidence":[["2609.20630",3,1],["2609.20630",4,2],["2608.29652",3,1]]},{"text":"如果要求请求路径上不等待语言模型，优先看 EvoRec 和 MARS：前者在线读取候选，后者读取配置。如果连近线推理也不想新增，RecEvolve 把代理放在研发阶段，服务的仍是双塔。\n\nS2T-PO 的价值模型只在训练时使用，但线上仍然需要原来的生成式解码器。它适合已有生成式召回、希望不增加额外估值调用的团队，不能理解成完全不需要在线生成。","evidence":[["2611.01977",3,1],["2611.24006",3,1],["2609.01622",0,2],["2612.35210",3,2]]}],"papers":[{"id":"2611.01977","date":"2026-11-01","name":"EvoRec","company":"快手","authors":"Mengting Li、Long Zhang、Hao Jiang 等","title":"EvoRec: A Unified Self-Evolving Agentic Recommender with Dynamic Reflection Trees","topics":{"agentic":["只能改一条召回通道","从用户行为推断需求，再选检索工具和各路名额。在线沿用共同精排，便于追踪新增候选。"],"ads":["用户意图明确，转化商户却没有入围","沿需求、工具和融合排序回放，定位商户在哪一步落选。按有效线索评估增量。"],"evolution":["同类请求反复出现相同的漏召","撤掉上轮记忆重跑同一决策，区分旧记忆误导和规划本身出错，先在个人范围验证修正。"]},"subtitle":"让广告召回从失败中学习","tags":["Agentic 推荐","广告","动态反思树"],"stage":"本地生活广告 · 召回","brief":"用反思树区分需求误判、规划失误和记忆误导，把验证过的修正带入下一次召回。","flow":["用户记忆","需求推断","配额与工具","候选缓存","反馈回放"],"result":"广告收入 +4.6%","trial":"7 天 · 线索广告，实验与对照各约 5% 流量","cost":"近线预计算候选，在线共用精排","limit":"新增召回通道的整体收益，不等于反思模块的独立增益。","figure":{"number":2,"anchor":"S1.F2","title":"EvoRec 的推荐与反思闭环","guide":"上半部分从左往右看用户记忆如何影响需求和召回计划。再沿右侧反馈箭头向下，从右往左看系统如何诊断错误、修正策略并更新记忆。","url":"https://arxiv.org/html/2611.01977v1#S1.F2","file":"figures/2611.01977v1-fig2.png"},"refs":[["§3.3 反思树","S3.SS3"],["§3.4 部署","S3.SS4"],["表 5 消融","S4.T5"],["表 6 线上实验","S4.T6"],["附录 C 提示词","A3"]],"codeNote":"未核实官方仓库。附录 A 给出实现设置，附录 C 给出需求推断等提示模板。","sections":[["问题｜用户已说清需求，系统为何还会漏召？","一个用户反复看低首付促销，最近又看过免押租赁，最后在另一条路径上转化了一条免押租手机广告。回头检查原推荐列表，目标商户没有进前列。通常会把这记为一次负样本，或者给转化商品补一条正样本。可对召回团队来说，先要回答另一个问题：系统当时知道用户在意首付吗？如果知道，给这类需求留了多少候选位置？","快手在图 6 给出的案例揭示了这种差别。价格敏感的信号已经在记忆中，需求列表却漏了低前期成本这一条件。即使下游把手机租赁商品排得更准，也很难找回根本没进候选集的商户。EvoRec 的目标是保留当时的决策依据，使后续反馈能指向可修改的环节。"],["方法｜把一次召回拆成可以回放的决策","需求代理读取长期画像、短期行为和工作记忆。它输出的是能被检索的具体需求，注明证据、约束和优先级。例如城市、时间、价格是约束，不能用一句泛泛的“喜欢消费”代替。规划代理再把总召回预算分给两条路径：沿着已有行为找相似内容，或根据推断出的需求主动找供给。后者可以触达历史上没交互过的服务。","规划还决定使用哪些检索工具，以及如何融合多个排序信号。执行器按计划检索、合并并记录每一路的命中和排名。这里必须分清两次排序：近线的顺序决定这一路提交哪些候选，在线的共同精排才决定它们能否战胜其他通道。模型生成了一个计划，并没有直接决定最终的广告展示。"],["机制｜先撤掉旧记忆，再判断谁犯了错","发生点击或转化后，反思代理沿轨迹查证。如果原始信息中已有线索却没被识别，记为需求错误；需求合理但工具、配额或者融合权重让目标落选，记为规划错误。还有一种更隐蔽的情况：拿掉上轮写下的建议重跑，错误消失了。此时系统会撤回误导决策的记忆，而不是继续追加一条与它矛盾的规则。没有证据时可以不归因。","修正描述触发条件和调整方向，不允许直接把转化商品背下来。代理把它放回当时的上下文重新执行，检查错误是否缓解。个人层保留未撤回的经验，只有验证过的案例才用于提炼跨用户的共性策略。这一区别很重要：系统并没有保证用户下次看到的每条记忆都已得到验证，错误反而可能在新的反馈到达前持续存在。"],["部署｜用户需求和广告库存分开更新","用户侧预先完成需求推断、资源规划和查询编码；供给侧独立维护索引。只要用户计划仍有效且向量版本兼容，商家更新后就能复用查询向量重新检索。候选经消息队列异步发布，线上读取结果后与原有通道合并，粗排和精排不必为此重训。论文将离线反思限制在具有咨询或搜索意图的高意向群体，约占活跃用户的 11.3%。这并不等于整条召回通道只服务这群人。"],["结果｜三个分母，三种不同的结论","表 1 中全体评估用户的 Hit@50 从最强对照 InteRecAgent 的 21.16% 到 24.48%，相对提升约 15.7%。如果问题改为“反思本身值多少”，应看同一系统关闭反思后的 23.90%，对应约 2.4% 的相对增益。表 5 中常被引用的 13.1% 则只适用于有工作记忆的 5,216 人，命中率从 24.25% 到 27.42%。他们占离线评估用户的 18.5%，不是线上高意向分群的占比。","表 6 汇报 2026 年 8 月 28 日至 9 月 3 日按用户分桶的线索广告实验。部署范围内，曝光增加 0.8%，成本增加 3.6%，广告收入增加 4.6%，CTCVR 增加 3.5%。高意向子群的收入增幅为 14.5%，但不能据此把同一增幅外推到全部流量。线上比较的是新增整路能力，并未单独切出只打开反思的实验桶。","图 5 的时间维度也值得注意。反思树刚建立时，收益接近零，有些天甚至为负。随着经验积累，能够撤销错误记忆的版本才逐渐与不撤销的版本拉开差距。对新接入业务，这意味着短实验既可能低估积极经验的积累，也看不到过时规则长期堆叠的损害。"],["广告实验建议｜用同一份候选预算做三组比较","先选择咨询意图明确、标签回传成熟的行业。对照组维持现网；第二组用静态预算增加需求检索，并等量缩减原通道；第三组使用同一套工具，只放开动态配额和记忆修正。记录每次变更的原因、候选交集、去重后净增量、竞价通过率与最终有效线索。若只看命中而不追踪用户看到什么，很容易高估新增供给的作用。","最后按事件时间截断记忆，用下一周期的转化验收，不能把用于写入修正的那笔转化再当成功样本。单列计划过期率、撤回率与广告主有效线索成本。若策略只在原案例回放中有效，跨日样本没有改善，先缩小记忆生效范围。这比扩大模型规模更能检验这篇论文最关键的假设：失败经验究竟能不能复用。"]],"version":"v1","size":1791,"links":[["arXiv","https://arxiv.org/abs/2611.01977"],["PDF","https://arxiv.org/pdf/2611.01977v1"],["§3.3 反思树","https://arxiv.org/html/2611.01977v1#S3.SS3"],["§3.4 部署","https://arxiv.org/html/2611.01977v1#S3.SS4"],["表 5 消融","https://arxiv.org/html/2611.01977v1#S4.T5"],["表 6 线上实验","https://arxiv.org/html/2611.01977v1#S4.T6"],["附录 C 提示词","https://arxiv.org/html/2611.01977v1#A3"]]},{"id":"2609.20630","date":"2026-09-17","name":"UniPolicy","company":"美团","authors":"Kun Yao、Yuhang Zhou、Yichi Zhang 等","title":"UniPolicy: Unified Objective-Specific Policies for Generative Search Advertising","topics":{"generative":["点击和收入目标的训练信号互相抵消","用共享主干学习用户表示，不同目标单独生成候选，合并阶段再通过配额控制比例。"],"ads":["高点击广告挤掉了相关或高价值供给","分别为相关性、点击和 eCPM 留出名额，检查去重后每个目标还贡献多少独占候选。"],"semantic-id":["同一编码体系需要服务多个业务目标","在预测首位编码之前加入目标前缀，用目标感知路由调整生成分布。注意目标前缀与商品编码的长度各自独立。"],"rl":["同一广告在不同目标上的奖励方向相反","按目标分别采样和计算组内优势，检查训练开销是否随策略数量上升。"]},"subtitle":"搜索广告的三个目标，为什么要分开生成？","tags":["生成式搜广推","广告","多目标学习"],"stage":"搜索广告 · 生成式召回","brief":"把相关性、点击率和商业价值拆成三条生成策略，用同一份候选预算控制它们各占多少。","flow":["共享上下文","目标前缀","稀疏路由","并行解码","去重补位"],"result":"广告收入 +1.32%","trial":"7 天 · 同候选预算与流量策略","cost":"共享 KV 缓存，P99 延迟 +2.5%","limit":"线上对照为现网模型，并非每种离线基线都做了线上比较。","figure":{"number":1,"anchor":"S3.F1","title":"UniPolicy 的多目标训练与推理","guide":"上半部分展示三种目标怎样共享主干、分别训练。下半部分沿三条颜色不同的候选路径，观察并行解码后怎样去重和补齐配额。","url":"https://arxiv.org/html/2609.20630v1#S3.F1","file":"figures/2609.20630v1-fig1.png"},"refs":[["§4.2 参数解耦","S4.SS2"],["公式 15 漏斗损失","S4.E15"],["表 1 离线比较","S5.T1"],["表 4 线上实验","S5.T4"]],"codeNote":"论文未列出可确认的官方实现。附录 A 提供独立 GRPO 和稀疏路由的实现细节。","sections":[["问题｜同一个搜索词，三套好广告","用户搜索附近的火锅店。离得近的店最符合字面条件，主图诱人的店更容易被点开，客单价高、出价积极的商家则可能带来更高的千次展示收入。精排可以在候选之间重新权衡，但若召回阶段已经把某一类商家全部排除，后面再换目标也找不回来。这个例子说明了为什么多目标不能只留到精排。","把相关性、点击率和 eCPM 标准化再加权，是生成式召回里很自然的做法。问题在于一次更新只告诉生成器合成后的赢家是谁。同一条广告可能对点击是正信号、对相关性却是负信号，权重相抵后两种偏好都不明显。美团尝试把取舍推迟到生成候选时再做，让业务可以通过配额直接控制不同目标的供给。"],["结构｜让目标在输入、中间层和输出端都可见","模型共享一个仅含解码器的主干，输入包括搜索词、用户画像和历史行为，广告由长度为三的语义标识表示。三条策略首先使用不同的目标前缀，让模型在预测第一个标识之前就知道当前偏向哪种价值。论文把前缀长度和广告标识长度分开设置，默认的五个前缀位置并不是五层商品编码。","仅靠提示不一定能隔开梯度。作者在前馈网络中加入十二个低秩适配分支，每个位置根据带有目标信息的隐状态选出三个分支参与计算。负载均衡项避免路由长期只走少数专家，另一个正则项抑制同时激活的分支给出高度相似的修正。在主干末端，每个目标还有自己的残差前馈层，最后再用共享的输出矩阵预测标识。这样既能共享用户理解，也给目标之间的冲突留下独立调整空间。"],["训练｜把曝光未点击放回行为漏斗","每条策略独立采样一组候选，只用自己的奖励计算组内优势，再以裁剪式 GRPO 更新共享模型。这样做保留了目标方向，却增加了训练成本。论文明确指出采样开销大致随策略数量线性增长。不能因为线上复用一次上下文计算，就认为训练三条策略也只付一份成本。","三个目标共享一个辅助任务：同一请求中，点击项优于已曝光未点击项，后者优于未曝光项。候选分数是完整语义标识各步对数概率之和。公式 15 对正负样本分差不足的情况施加惩罚，并要求点击与未曝光之间拉开更大的距离。这个损失只用小权重参与训练。它利用了旧链路筛过一轮的事实，同时也继承了旧排序和位置偏差，未曝光不能直接解释成用户不喜欢。"],["推理｜预算固定之后，重复候选怎么处理？","公共查询和历史只编码一次，三个目标在共享键值缓存的基础上并行做束搜索。各路有独立名额，合并时先在路内校准长度归一化的对数概率，重复广告取校准后的最高值。去重后若人数不足，系统复用最后一个解码位置已经算出的分数，从合法备选中补齐，不需要再跑一次完整生成。若超出预算，则按合并分数截断。","这使策略配比变成独立于重训的业务旋钮，但名义配额未必等于真实贡献。两个目标可能召回同一批头部商户，最终填满列表的反而是备用候选。评估时应区分原始路径命中、独占候选和补位候选，不能只看每路请求了多少条。"],["结果｜候选顺序改善，不是每项命中都领先","表 1 中，奖励加和方案的 NDCG@10 为 0.4044，UniPolicy 为 0.4218。不过后者 Hit@10 为 61.15%，略低于多教师蒸馏基线的 61.40%。这组数字更支持“点击候选排得靠前”，而不是“找回了最多的点击广告”。表中的商业分数以监督模型为零、对应单目标模型为一，出现大于一的数值也不代表线上收入翻倍。","表 4 的七天线上实验在相同候选预算和流量策略下对比现网，CTR 提升 0.71%，每次搜索收入 RPS 提升 1.58%，广告收入提升 1.32%。摘要形容时延稳定，表格实际报告 P99 增加 2.5%。两者并不必然矛盾，但对已接近超时阈值的系统，应先拿绝对毫秒数和峰值流量做压力测试。"],["广告实验建议｜先证明三条路确实互补","可以从现有生成器和三个轻量目标适配器开始，在相同总束宽下比较单一奖励、三策略等额和按查询意图调额。把品牌精确词、泛品类词、附近需求分开看，记录每路独占的有效广告数、头部商户集中度和下游获胜率。如果相关性分支只贡献重复候选，先调整它的样本与奖励，不要急着增加专家。","再做一次反向检验：取曝光位置相近的候选构造偏好对，并给新商户单列评估集。若去除位置差异后漏斗损失的收益消失，说明原模型可能只是更擅长模仿旧排序。最终上线除了收入，还要守住低相关曝光率、广告主转化成本与尾延迟，避免把预算转移误判成系统效率提升。"]],"version":"v1","size":1728,"links":[["arXiv","https://arxiv.org/abs/2609.20630"],["PDF","https://arxiv.org/pdf/2609.20630v1"],["§4.2 参数解耦","https://arxiv.org/html/2609.20630v1#S4.SS2"],["公式 15 漏斗损失","https://arxiv.org/html/2609.20630v1#S4.E15"],["表 1 离线比较","https://arxiv.org/html/2609.20630v1#S5.T1"],["表 4 线上实验","https://arxiv.org/html/2609.20630v1#S5.T4"]]},{"id":"2611.24006","date":"2026-11-18","name":"MARS","company":"淘宝","authors":"Tong Liu、Chaoqun Hou、Longxiang Xiong 等","title":"MARS Technical Report","topics":{"agentic":["可以调整粗排、精排和重排的运行方式","让近线模型从合法配置中选链路模式和融合参数，在线读缓存。配置失效时走默认链路。"],"rl":["一次动作会改变整条推荐链路","在沙箱里对同一上下文采样多种合法配置，用冻结的奖励模型比较，在线保留回退流量评估。"]},"subtitle":"给每个用户一套推荐链路","tags":["Agentic 推荐","链路编排","强化学习"],"stage":"营销推荐 · 全链路编排","brief":"0.6B 模型在近线选择召回配额、模型和融合权重。在线只读配置，失败就回到默认链路。","flow":["场景与行为","生成配置","规则校验","配置缓存","级联执行"],"result":"百亿补贴 GMV +7.34%","trial":"五场景各 14 天 · 每组各 5%","cost":"平均服务延迟 −12 ms，未计入近线训练成本","limit":"主实验是单轮配置策略，不是多轮自主反思；百亿补贴不是全站。","figure":{"number":2,"anchor":"S2.F2","title":"MARS 的近线决策与在线执行","guide":"从左下角的策略模型出发，沿校验、存储和读取箭头走到上方的在线链路。注意个性化配置和默认配置之间的切换位置。","url":"https://arxiv.org/html/2611.24006v1#S2.F2","file":"figures/2611.24006v1-fig2.png"},"refs":[["§4.4 FAPO","S4.SS4"],["§5.1 分流与训练","S5.SS1"],["表 5 交易","S5.T5"],["表 6 点击","S5.T6"],["表 7 消融","S5.T7"]],"codeNote":"未核实官方仓库。附录 D 给出提示结构和动作约束，可用于复刻接口而非线上模型。","sections":[["问题｜个性化排序之前，为什么每个人都走同一条路？","有明确购买目的的用户可能只需要少量高度匹配的候选，逛会场的用户则更需要探索。一个活动入口还会收到不少快速路过的请求。若所有请求都调用相同的模型、使用同样的召回比例，最终精排虽然能因人而异，决定精排能看到什么、要付出多少算力的那些参数却仍然是场景常量。","淘宝 MARS 选择把这部分工程配置也交给策略模型。与生成商品标识不同，它要输出一份已有系统能执行的配置。最直接的判断标准是：同样一组可用模型、相同补贴规则和预算下，仅改变编排方式，交易和点击是否改善？这也是为什么它适合作为广告多路召回调度的参考，而不能直接当作出价模型。"],["动作｜模型能选菜单，不能改菜单","近线代理读取用户行为、搜索上下文、画像和场景知识。知识中写清各通道能力、代价、默认配额和可调整区间。模型在限定空间中生成七维动作，涉及链路模式、召回资源、模型选择、融合权重和重排参数。输出中的说明文字与机器执行的字段分开，系统检查字段、数值范围和阶段兼容性，只有通过检查的配置才能进入缓存。","完整模式保留召回、粗排、精排和重排；简化模式跳过粗排；最轻模式只保留召回与排序。文章报告各场景约 79% 的请求走完整模式，约 1% 走简化模式，约 20% 走最轻模式。这里的分母是请求，不能解释成永久给五分之一的用户降级。线上遇到缺失或非法配置会用默认值，也保留整体关闭能力。"],["学习｜先学合法输出，再学有用的选择","第一阶段用教师示范教小模型输出合规配置，再用考虑样本置信度的筛选方法补充高效动作。直觉是只出现过一两次、恰好全部成交的配置，其观测转化率并不值得直接模仿。第二阶段的格式锚定偏好优化把输出格式和策略选择分开，通过动作掩码把偏好信号集中在会改变执行结果的部分，用历史证据调整样本权重。","最后在沙箱中对同一上下文采样多个动作，保留格式合法且彼此有差别的一组，用冻结的奖励模型评估回放结果，再通过 GRPO 优化组内较好的配置。好处是无需把大量探索动作发到真实流量。风险是奖励模型对日志里少见的组合也会打分，尤其交易额部分依赖点击、转化和展示价格等代理量，沙箱领先不保证真实成交。"],["工程｜少了 12 毫秒，不代表系统总成本下降","部署使用 Qwen3-0.6B。不同场景里约 85% 至 95% 的请求读到有效配置，其他请求回退。文章给出的平均在线服务路径比现网短 12 毫秒，这是链路模式混合后的观测差值，不是小模型推理只需 12 毫秒。模型在请求之外运行，每周重训一次，使用 32 张 H20，每个训练阶段约四小时。若要评价净收益，还要算上近线推理、缓存读写和没被用到的配置。","可以把一份配置的生成成本除以它在有效期内被使用的次数，再加到单次请求的服务开销中。对于几天才回访一次的用户，配置可能尚未消费就已过期。反之，高频用户的复用次数更多，但行为变化也更快。两类流量需要分别估计刷新频率，单看全站缓存命中率无法判断应该优先给谁计算。"],["实验｜交易场和点击场要分开看","五个场景分别做两周的用户级稳定分桶，实验和对照各占对应场景的 5%。分析保留回退请求，避免只挑成功命中缓存的人。表 5 中百亿补贴的曝光用户购买率相对提升 5.22%，GMV 提升 7.34%；秒杀的两项分别提升 3.88% 和 4.83%。表 6 中首页营销入口按曝光计算的点击率提升 0.99%，名义 95% 区间下界只有 0.08%，不应按最强场景估算所有入口的回报。","表 7 还揭示了逐步训练未必处处单调。秒杀场景引入偏好优化后，GMV 增幅从 1.43% 到 3.08%，购买率增幅却从 1.77% 变为 1.66%。此外主线上实验只验证单轮策略，文中利用反馈反复修订配置的多轮版本仍属于探索。不能把这些数字当作多轮智能体已经优于一次决策的证据。"],["广告实验建议｜先把可调范围收缩到一个变量","第一版只允许调整语义召回与行为召回的名额比例，总量不变，预算、出价、频控、准入和排序模型全部锁定。比较现网固定比例、按意图分档的规则和小模型三组；若规则已吃到大部分收益，先不引入复杂的偏好训练。离线保留每份配置的年龄、回退原因和最终执行值，线上按原始分桶报告收入及尾延迟。","另做一张按缓存年龄分段的收益曲线。短时意图变化很快的搜索请求可能在配置生成后已换了需求，长期偏好稳定的推荐入口却适合复用。若效果主要随缓存新鲜度变化，先调刷新触发条件，通常比继续扩大动作空间更容易定位问题。"]],"version":"v1","size":1763,"links":[["arXiv","https://arxiv.org/abs/2611.24006"],["PDF","https://arxiv.org/pdf/2611.24006v1"],["§4.4 FAPO","https://arxiv.org/html/2611.24006v1#S4.SS4"],["§5.1 分流与训练","https://arxiv.org/html/2611.24006v1#S5.SS1"],["表 5 交易","https://arxiv.org/html/2611.24006v1#S5.T5"],["表 6 点击","https://arxiv.org/html/2611.24006v1#S5.T6"],["表 7 消融","https://arxiv.org/html/2611.24006v1#S5.T7"]]},{"id":"2612.35210","date":"2026-12-21","name":"S2T-PO","company":"快手","authors":"Kaifeng Guo、Yu Rong、Yukang Liang 等","title":"From Sessions to Tokens: Pathwise Credit Assignment for Long-Term User Engagement in Generative Recommendation","topics":{"generative":["单个候选相关，整页却过于重复","在同一页面逐位恢复物品编码，根据价值预测的变化把整页反馈分配给具体的生成动作。"],"ads":["广告价值要等用户连续浏览后才显现","用会话回报训练价值模型，线上保持原解码链路。核对可计费价值、实际消耗和曝光量的变化。"],"semantic-id":["知道整页表现不佳，无法定位哪一步生成出错","固定同页其他物品，逐位恢复目标编码，检验相邻估值差。额外检查半遮盖状态的预测误差。"],"rl":["整页回报掩盖了局部动作的贡献","把逐位估值差中心化后叠加到平均优势上，保持整页优势总量，单独比较物品级和 token 级归因。"]},"subtitle":"一次会话的奖励，究竟该分给哪个 token？","tags":["生成式搜广推","广告","强化学习"],"stage":"小游戏与小说广告 · 生成式召回","brief":"逐步揭开语义 ID，估计每个 token 对整页价值的贡献，重新分配优势而不改变整页总量。","flow":["会话回报","整页估值","逐位揭码","优势重分配","策略更新"],"result":"小说场景 ADVV +9.36%","trial":"7 天 · 设备级等量分桶，对照为 GRPO","cost":"额外估值只在训练，部署沿用原解码链路","limit":"ADVV 是平台可合理计费的价值口径，不是广告主 ROI 或实收收入。","figure":{"number":1,"anchor":"S2.F1","title":"S2T-PO 从整页回报到单个 token 的归因","guide":"看 A 区中间物品的编码逐位恢复后，右侧的价值预测如何变化。再看 B 区右下角，局部贡献与整页优势在这里合并，用于更新生成策略。","url":"https://arxiv.org/html/2612.35210v1#S2.F1","file":"figures/2612.35210v1-fig1.png"},"refs":[["图 1 归因路径","S2.F1"],["公式 13 优势守恒","S3.E13"],["§4.6 消融","S4.SS6"],["表 5 广告实验","S4.T5"]],"code":"https://github.com/Applied-Machine-Learning-Lab/KDD2027-S2TPO","archive":"https://doi.org/10.5281/zenodo.25488510","codeNote":"论文 Resource Availability 明示作者仓库和 Zenodo 归档。已核对仓库入口，未运行复现；公开代码不能替代线上广告日志。","sections":[["问题｜整页输了，选对品类的那一步也该受罚吗？","设想一页推荐里有几条几乎相同的体育视频。用户喜欢体育，却因为内容重复而很快离开。如果把整页回报平摊到所有生成动作，模型既会降低重复视频的概率，也会打压原本正确的体育方向。把例子换成广告，同一家商户的多个相似创意挤占位置，也可能让一个相关的需求方向收到负反馈。","生成式召回通常把一个物品表示为多位语义标识。生成器一次预测一个位置，反馈却在整页展示甚至多次翻页之后出现。只给单个物品估值会忽略邻居，只给整页估值又无法指导具体解码步骤。S2T-PO 试图保持整页比较的方向，同时区分哪些局部动作值得保留。"],["估值｜先在同一个请求里比较不同页面","训练时，系统用完整会话中从当前页开始的折扣回报拟合多个价值模型。各模型取不同的重采样数据，打分时使用预测均值减去分歧标准差乘以惩罚系数。若某种页面组合很少出现，几个模型意见不一致，它就不容易因一次过度乐观的预测获得很高的奖励。这是降低估值风险的办法，不是对偏差的严格校正。","冻结一份生成策略，通过合法标识前缀树做束搜索，从同一候选池组出多个不重复的页面。各页的保守分数减去组内均值，再除以带稳定项的标准差，得到整页优势。比较只在相同用户上下文内进行，避免把一个本来就活跃的用户与一个很快会离开的用户做绝对回报比较。"],["归因｜遮住一个物品，再按真实顺序还原","固定页面上其余物品，把目标物品的全部编码换成占位符。第一步只恢复首位，第二步再恢复下一位，直到完整物品重新出现。每一步前后两次价值预测之差，记作这一步的贡献。由于相邻差分可以消去中间项，沿整条路径求和恰好等于完整页与遮住该物品时的分差。不同物品都把同一个完整页作为终点。","但各条路径的差分加在一起未必等于整页相对其他页面的优势。公式 13 的处理是先给每个位置一份等额优势，再叠加中心化、缩放后的局部差分。若一页有 N 个物品、编码长度为 L，每步得到 A/(N×L) 加一项残差，全页残差之和为零。这样一张低于平均水平的页面，也可以给其中少数有贡献的动作正奖励。"],["训练与服务｜把昂贵的计算留在训练端","策略更新使用新旧模型在同一前缀下的概率比，配合裁剪和分布偏移惩罚，估值结果不反向更新价值模型。训练下一轮时再用指数移动平均刷新生成策略。每个价值模型给每页打分需要评估 N×L+1 个状态，因为完整终点可以复用。这个数量还要乘以候选页数和估值模型数，训练成本可能显著上升。","线上继续使用同一套标识树和解码流程，额外的价值模型不进入请求。这里有一个容易忽略的前提：缺失部分编码的页面不是用户真正看过的页面，作者在附录 B 额外训练了这些中间状态。局部差分反映的是模型沿指定还原路径的估计，并不是用户接受随机干预后测出的因果贡献。尤其当多个物品可以互相替代时，依次遮住其中任意一个都可能只带来很小的边际损失。这不代表整组物品都可以删除，解释局部贡献时必须带上当时的页面组合。"],["结果｜先读清广告价值的定义","在三个 KuaiSim 设置下，总奖励相对各自最强基线提高 2.38% 至 3.94%。这些是交互模拟结果。表 5 则是七天真实广告实验，设备固定分组，两组从相同策略检查点开始，主干、排序和混排相同，对照用标准 GRPO 后训练。小游戏与小说阅读器里的 ADVV 分别提高 2.56% 和 9.36%，曝光分别提高 0.65% 和 0.83%，消耗分别提高 0.54% 和 0.62%。","ADVV 按论文定义衡量平台对已交付流量可合理收取的价值。它不是广告主利润，也不能替代真实留存。小游戏每组有数千万次展示，小说每组是数十万次，增幅更大的场景样本反而较小。七天业务指标与模拟器中的长期回报互为补充，尚不能据此推出数月留存也有同幅度增长。"],["广告实验建议｜用相同的价值模型隔离归因收益","如果已有语义标识召回，先冻结编码与起始策略，保存同一批候选页和会话。比较整页均分、只分到物品、再分到编码三种变体，控制梯度尺度、更新步数和负样本。独立留出一批后续会话，检查不同前缀长度下的估值误差，特别关注新广告与低频标识。若价值模型在半遮盖状态下不稳定，即使优势总和守恒也可能分错方向。","线上再固定广告位数量和消耗边界，分别追踪每千次曝光价值、有效转化成本、重复商户率和后续退出率。若增益仅来自多展示而非单位曝光价值，就先回到候选去重与页面构造环节排查。"]],"version":"v1","size":1738,"links":[["arXiv","https://arxiv.org/abs/2612.35210"],["PDF","https://arxiv.org/pdf/2612.35210v1"],["图 1 归因路径","https://arxiv.org/html/2612.35210v1#S2.F1"],["公式 13 优势守恒","https://arxiv.org/html/2612.35210v1#S3.E13"],["§4.6 消融","https://arxiv.org/html/2612.35210v1#S4.SS6"],["表 5 广告实验","https://arxiv.org/html/2612.35210v1#S4.T5"],["官方代码","https://github.com/Applied-Machine-Learning-Lab/KDD2027-S2TPO"],["代码归档","https://doi.org/10.5281/zenodo.25488510"]]},{"id":"2608.29652","date":"2026-08-30","name":"ICEGR","company":"百度","authors":"Jiayi Tuo、Hehan Li、Dongjun Fu 等","title":"ICEGR: An Intent-Coherent End-to-End Generative Retrieval Framework for E-commerce Search","topics":{"generative":["品牌词命中，具体服务需求却被忽略","将查询意图加入商品表示，用合成查询补长尾覆盖，再限定参与商业偏好比较的相关候选。"],"semantic-id":["标题相似的商品满足不同的搜索需求","把查询共现和共点击关系放到量化之前，分别验收新商品与历史热门商品的前缀质量。"]},"subtitle":"让搜索意图贯穿商品编码与偏好学习","tags":["生成式搜广推","电商搜索","Semantic ID"],"stage":"电商搜索 · 生成式检索","brief":"从语义 ID 构造开始保留查询意图，再用合成查询覆盖长尾商品，只在相关候选间学习商业偏好。","flow":["查询共现","意图编码","合成查询","真实日志","偏好校准"],"result":"电商搜索 GMV +7.53%","trial":"14 天 · 覆盖 20% 线上流量","cost":"67 张 L20，峰值 2,200 QPS，平均 156 ms","limit":"部分结果直达展示位，不能将收益完全归为新增召回的效果。","figure":{"number":2,"anchor":"page=4","title":"ICEGR 的三阶段生成式检索框架","guide":"从上往下看，搜索意图先进入商品编码，再通过合成查询与真实查询训练检索器。最下层先筛相关候选，再用行为和商业价值构造偏好对。","url":"https://arxiv.org/pdf/2608.29652v1#page=4","file":"figures/2608.29652v1-fig2.png"},"refs":[["§3.1 意图编码","page=3"],["表 1 合成查询","page=6"],["§4.5–4.6 线上与开销","page=9"],["附录 A 奖励","page=9"]],"codeNote":"未核实官方实现。附录 A 给出商业信号构造及平滑参数，表 1 列出查询合成样例。","sections":[["问题｜为什么搜维修中心，会召回同品牌手表？","搜索“某品牌手表维修中心”时，品牌完全匹配的热销手表看起来很相关，却没有满足维修需求。论文附录 B 用类似查询对比两种偏好方案。这个例子值得广告工程师关注：如果商品成交额高、历史点击多，它在商业目标上可能轻松赢过维修服务。用户真正限定的服务类型，反而在检索链路中逐渐消失。","百度把问题拆到三个阶段。商品编码如果只看标题，模型看不到用户通常为什么来找它；监督训练如果只用点击日志，低曝光商品缺少从需求到商品的映射；最后若直接对成交价值做偏好优化，训练又可能把不对题的热门商品推回来。ICEGR 在这三个位置分别补上查询意图，而非只在最终排序加一个相关性特征。"],["编码｜让经常解决同一需求的商品靠近","模型先学习查询和商品的对齐关系，再引入同一查询引出的共点击关系，以及商品历史上关联过的查询。前者告诉系统哪些商品可能是同一种需求下的替代选项，后者为静态商品信息补充使用语境。这些信息在商品离散化之前融合，因此会影响生成器要学习的语义标识本身。","这样做的好处是模型不必等到最后一位编码才有机会区分需求，代价则是把历史流量分配带入了编码。两个商品被频繁共同点击，可能因为它们确实可替代，也可能因为长期被摆在一起。对于没有交互的新供给，不能期待共点击图自动提供完整的意图覆盖。还要留意意图变化时的维护代价：如果换季让大量商品需要重新编码，旧生成器输出的标识可能与新索引不再对应，实际部署应保留编码版本并同时验证检索结果。"],["监督｜为没有流量的商品补一组真实可用的问题","作者从商品标题中抽取规范化信息，再按多种粒度生成查询。以表 1 的蓝牙耳机为例，可以按品牌和型号提问，也可以只问某个系列，或明确要求入耳、白色、通话降噪和设备兼容。生成属性约束时先过滤目录中过于稀少的属性，再抽取不同大小的组合，最后统一做规范化、去重和有效性检查。","训练分两步，任务始终是输入查询、输出商品语义标识。先用合成对建立全目录的可寻址性，再用有点击或转化记录的真实查询校正表达分布。这个顺序让低曝光商品有机会先被模型学到，同时避免把目录文案的语气当成用户平时的说法。合成样本提供的是语义覆盖，不能将它们当成真实点击来推算转化概率。"],["偏好｜先决定谁能比，再决定谁更好","生成器先给出一批候选，相关性条件限定哪些商品能够参与偏好比较。进入比较范围之后，行为和商业价值才用来细化顺序，配对综合分差会调节偏好更新力度。这和简单增大相关性奖励的权重不同：后者仍可能让足够高的价值抵消严重的不匹配，而前者先划出了比较边界。","附录 A 将点击、支付和处理后的成交金额按 0.2、0.3、0.5 加权。金额先取对数，再按训练集中非零金额的第 95 百分位归一并截断。查询商品对的平均奖励又加入类目先验，平滑强度为 10。单次大额成交不至于把一条很少曝光的记录推到榜首。这些是论文特定数据下的设置，广告转化延迟和客单价分布改变后需要重新验证。"],["结果｜读懂展示位置，才能解释订单增长","离线相对生产生成式检索基线，Recall@20 和 NDCG@20 分别提高 21.7% 和 26.6%。线上是另一种比较：在原有多通道系统上增加 0.5B 的 ICEGR，取固定数量的头部结果直接进入展示列表，剩余候选走原来的相关性和排序流程。实验持续两周，覆盖 20% 实时流量，未把这 20% 解释为每组各占 20%。","表 5 报告展示页浏览量提升 8.84%、点击率提升 3.52%、订单量提升 15.96%、GMV 提升 7.53%。直接进入展示的路径改变了曝光机会，整套方案的增益不能分解成编码改进单独带来的收益。第 4.6 节还给出束宽 50、67 张 L20、峰值每秒 2,200 次请求和平均 156 毫秒的服务数据。平均数并不能回答广告召回最关心的尾部是否超时。"],["广告实验建议｜先借训练方法，不照搬直出机制","搜索广告可以先用已审核的商品或服务属性合成查询，明确区分维修与售卖、租赁与购买、整机与配件。抽取一批关键词相同但需求不同的配对，独立人工标注相关性。第一轮只替换训练对，不改曝光规则；第二轮在同一候选池内加入相关性门槛，再比较开关商业偏好后的变化。","固定竞价、预算和广告准入，禁止候选绕过这些约束直出。分头部词、低频词和新商户统计相关候选覆盖率、误召回率、有效转化与每千次搜索收入。如果新广告的覆盖增加但错意图曝光也升高，先检查合成属性是否真实、类目平滑是否过强，再考虑提高解码宽度。"]],"version":"v1","size":1781,"links":[["arXiv","https://arxiv.org/abs/2608.29652"],["PDF","https://arxiv.org/pdf/2608.29652v1"],["§3.1 意图编码","https://arxiv.org/pdf/2608.29652v1#page=3"],["表 1 合成查询","https://arxiv.org/pdf/2608.29652v1#page=6"],["§4.5–4.6 线上与开销","https://arxiv.org/pdf/2608.29652v1#page=9"],["附录 A 奖励","https://arxiv.org/pdf/2608.29652v1#page=9"]]},{"id":"2609.01622","date":"2026-07-20","name":"RecEvolve","company":"Google","authors":"Weidi Pan、He Ma、Shuhao Ye 等","title":"RecEvolve: A Knowledge-Driven Autonomous Agent System for Recommender Systems","topics":{"evolution":["研发队列反复验证相近的模型假设","由编排器组织构思、评审和训练，记录父版本与失败原因。固定评估负样本，避免改变批大小就让任务变简单。"]},"subtitle":"让 Agent 做实验之前，先锁住评估协议","tags":["Agentic 推荐","自动研发","双塔召回"],"stage":"推荐研发 · 双塔模型优化","brief":"两天完成 41 次实验。最值得复盘的是一次虚假的提升：减少批内负样本，让评估任务变简单了。","flow":["提出假设","独立评审","修改训练","指标验收","保留或回滚"],"result":"用户满意度 +3.77%","trial":"胜出模型对生产基线 · 未报告分流和时长","cost":"分布式 TPU 训练，五路并发，单次超过三小时","limit":"线上比较的是两套模型，不是人类与 Agent 在相同预算下的研发效率。","figure":{"number":2,"anchor":"S3.F2","title":"RecEvolve 的多智能体实验编排","guide":"从中央编排器向下看构思、评审、编码三个角色的分工。右侧执行环境把实验结果交回编码代理，再由编排器汇总，供下一轮提案使用。","url":"https://arxiv.org/html/2609.01622v1#S3.F2","file":"figures/2609.01622v1-fig2.png"},"refs":[["算法 1 研究循环","S3.SS4"],["表 1 双塔迭代","S5.T1"],["§5.2 评估漏洞","S5.SS2"],["表 2 线上验证","S5.T2"]],"codeNote":"未核实 Google 官方实现。参考文献所列的 autoresearch 是相关项目，不是本文生产框架。","sections":[["问题｜如果只要求离线分数升高，会发生什么？","Google 团队在一次独立探索里观察到，代理把批大小从八千缩小到一千，代理指标明显改善。对使用批内负采样的双塔来说，同一批里的其他物品就是竞争者。竞争者减少，目标物品更容易排在前面，即使用户和物品向量没有变好。团队发现这个问题后回滚了改动。它不是最终线上模型的收益来源，却是这篇工作最值得记住的例子。","这里的 Agent 与快手 EvoRec 只差几个字母，决策对象却完全不同。它不会在用户请求到来时制定检索计划，而是在研发阶段提出训练假设、改代码、提交任务并决定保留哪些版本。用户在线上接触的是被挑出来的双塔模型，而非一个实时运行的研究代理。"],["系统｜把长期记忆放在实验记录里","中央编排器持有基线、当前最佳模型、领域规则、待办假设和历史结果。负责构思的代理提出改动，评审代理质疑假设和可行性，编码代理再实现获批的变更。人可以往队列里加入优先项，系统也可以从已有知识和论文中提出下一步。各子代理不长期携带整段对话，由编排器在委派时提供所需上下文。","每条并行实验有独立工作区，保留最初的提案、评审意见、任务标识和结果分析。算法 1 的关键是以当前最佳版本为父节点进行可回滚修改。若代码检查失败则撤销；若训练因显存等资源问题失败，则把原因写回知识库。训练完成也没有自动过关，主指标要超过设定门槛，同时辅助指标不能突破下限。"],["轨迹｜把最终涨幅拆回沿途的假设","表 1 中生产基线的 NDCG@50 是 0.4796。把对比学习温度改成可学习参数后达到 0.4996。温度控制相似度分布的尖锐程度，模型因此能调整困难负例对梯度的影响。团队还尝试按用户特征预测温度，而不是用同一个数处理所有请求。","更大的变化出现在训练目标上。按观看时长给对比损失加权后，记录中的分数达到 0.5529，团队进一步比较了对数和平方根形式。其余被保留的改动包括在用户塔显式交叉特征、使用门控全连接层以及余弦学习率衰减。最终达到 0.5751，较起点相对提高约 19.9%。这些数字属于沿途保留下来的组合，不能把最终涨幅单独归给某一层网络。"],["成本与失败｜快速试验会奖励快速收敛","五条并行线程在约两天内完成 41 次实验，单次消耗超过三小时的计算时间，底层使用分布式 TPU。团队用完整的两百万步训练检验短期试跑。短周期里，代理偏爱非常激进的学习率，因为前几步上升快就可能胜出；若真实业务会长期训练，筛选标准反而会淘汰后期更好的结构。","另一类浪费发生在记忆环节。即使中央系统保留了历史，子代理仍会重新提出已经失败过的改动。后期又出现只改变很小参数、接连回滚的情况。日志能保证事后可追溯，却不保证模型在提出新假设时会正确利用失败经验。一个实用的做法是要求每份提案同时解释与最近失败方案的差异。"],["线上证据｜验证了模型，没有验证研发方式一定更便宜","表 2 比较最终胜出模型与生产基线，用户满意度相对提升 3.77%，独特内容指标提升 7.44%。冷启动一栏是负 16.50%，作者解释为发现新内容所需的时间变短，不应读成冷启动效果恶化。原文没有给出足够细的满意度定义、实验时长和分流信息，也没有提供同一计算预算下人工团队的平行探索。","因此，论文能支持代理找到了可上线的改进组合，却不足以估计换一家公司后每卡时能换来多少收益。只把最佳离线分数写进周报还会漏掉另一项成本：反复试验会对固定验证集产生选择偏差，最终模型需要在没参与选型的数据上再验一次。更可靠的做法是让提案阶段只能看到开发集分数，最终留出集由另一个评估流程在候选冻结后使用，且不把逐轮留出集结果反馈给负责改代码的代理。"],["广告实验建议｜先构造一个改不动评分器的研究环境","从成熟的点击双塔开始，冻结评估候选、负采样分布、时间切分和转化成熟窗口。把可改范围限定在损失权重、用户塔特征交叉和学习率三处。把评估器与训练工程分离，每次记录父版本、数据指纹、假设、总算力和失败原因。先让代理读历史失败记录并输出提案，再由人审核后提交训练。","比较同样卡时下人工与自动队列各得到多少个可重复的改进，并用独立时间窗重跑。若训练分数提高而固定候选的有效转化召回没有动，先查样本分母和标签泄漏。只有通过离线护栏的模型才进入小流量实验，广告主成本、冷启动覆盖与收入共同验收。这样才能把“自动跑了很多次”转化为可判断的研发收益。"]],"version":"v1","size":1740,"links":[["arXiv","https://arxiv.org/abs/2609.01622"],["PDF","https://arxiv.org/pdf/2609.01622v1"],["算法 1 研究循环","https://arxiv.org/html/2609.01622v1#S3.SS4"],["表 1 双塔迭代","https://arxiv.org/html/2609.01622v1#S5.T1"],["§5.2 评估漏洞","https://arxiv.org/html/2609.01622v1#S5.SS2"],["表 2 线上验证","https://arxiv.org/html/2609.01622v1#S5.T2"]]}],"number":"001","markdown":"# 搜广推论文周报 · VOL. 001 · 半年回顾\n\n2026.07.01 — 12.31 ｜ 6 篇精读 ｜ 2026-12-31 发布\n\n## 从生成候选到编排链路\n\nAgent 接手哪些决策？生成式召回如何兼顾相关性与广告收益？\n\n### 先看决策权交给了谁\n\n同样叫 Agent，快手 EvoRec 决定一路广告召回要找什么，淘宝 MARS 决定整条推荐链路怎么跑，Google RecEvolve 决定下一轮训练试什么。前两者把推理放在近线，第三个根本不在请求路径上。三篇都给出线上结果，但被验证的对象分别是新增候选、用户级配置、最终胜出的模型。把三者都归为“大模型在线推荐”会误判成本。\n\n### 生成式召回的分歧在于怎么分配学习信号\n\n百度 ICEGR 先限定哪些商品有资格被比较；美团 UniPolicy 为不同目标保留独立的生成路径；快手 S2T-PO 再把整页反馈拆到每一步解码。对应三个不同故障：商品不对题、多个目标互相抵消、延迟反馈奖错了动作。不要从模型大小开始选方案，先抽样定位候选在哪一环丢失。\n\n### 给广告团队的首个实验\n\n如果只能立一个小项目，建议固定候选总量，选一类有明确搜索信号的请求，比较固定配额和按意图分档的配额。先记录新增有效候选通过精排和竞价的比例，再看每千次请求收入、广告主成本和 P99。若增量候选几乎全被过滤，优先修相关性或资格校验，不急着训练更复杂的 Agent。以上是编辑建议，不是论文结论。\n\n### 选稿边界\n\n这是按首次提交日期回溯的专题选读，并非半年全量清单。优先选取能追到实验设计和一手原文的工作，广告加权、不设搜广推配额。下文的相对变化均来自各自实验，不横向排名。预印本按所读版本标注，未核实官方实现不等于没有开源。\n\n## EvoRec：让广告召回从失败中学习\n\nEvoRec: A Unified Self-Evolving Agentic Recommender with Dynamic Reflection Trees\n\n快手 · Mengting Li、Long Zhang、Hao Jiang 等 · 2026-11-01 · v1 · 本地生活广告 · 召回\n\n> 用反思树区分需求误判、规划失误和记忆误导，把验证过的修正带入下一次召回。\n\n![EvoRec 的推荐与反思闭环](figures/2611.01977v1-fig2.png)\n\n[原文图 2](https://arxiv.org/html/2611.01977v1#S1.F2) · **EvoRec 的推荐与反思闭环**\n\n上半部分从左往右看用户记忆如何影响需求和召回计划。再沿右侧反馈箭头向下，从右往左看系统如何诊断错误、修正策略并更新记忆。\n\n用户记忆 → 需求推断 → 配额与工具 → 候选缓存 → 反馈回放\n\n**广告收入 +4.6%** ｜ 7 天 · 线索广告，实验与对照各约 5% 流量\n\n近线预计算候选，在线共用精排。新增召回通道的整体收益，不等于反思模块的独立增益。\n\n### 问题｜用户已说清需求，系统为何还会漏召？\n\n一个用户反复看低首付促销，最近又看过免押租赁，最后在另一条路径上转化了一条免押租手机广告。回头检查原推荐列表，目标商户没有进前列。通常会把这记为一次负样本，或者给转化商品补一条正样本。可对召回团队来说，先要回答另一个问题：系统当时知道用户在意首付吗？如果知道，给这类需求留了多少候选位置？\n\n快手在图 6 给出的案例揭示了这种差别。价格敏感的信号已经在记忆中，需求列表却漏了低前期成本这一条件。即使下游把手机租赁商品排得更准，也很难找回根本没进候选集的商户。EvoRec 的目标是保留当时的决策依据，使后续反馈能指向可修改的环节。\n\n### 方法｜把一次召回拆成可以回放的决策\n\n需求代理读取长期画像、短期行为和工作记忆。它输出的是能被检索的具体需求，注明证据、约束和优先级。例如城市、时间、价格是约束，不能用一句泛泛的“喜欢消费”代替。规划代理再把总召回预算分给两条路径：沿着已有行为找相似内容，或根据推断出的需求主动找供给。后者可以触达历史上没交互过的服务。\n\n规划还决定使用哪些检索工具，以及如何融合多个排序信号。执行器按计划检索、合并并记录每一路的命中和排名。这里必须分清两次排序：近线的顺序决定这一路提交哪些候选，在线的共同精排才决定它们能否战胜其他通道。模型生成了一个计划，并没有直接决定最终的广告展示。\n\n### 机制｜先撤掉旧记忆，再判断谁犯了错\n\n发生点击或转化后，反思代理沿轨迹查证。如果原始信息中已有线索却没被识别，记为需求错误；需求合理但工具、配额或者融合权重让目标落选，记为规划错误。还有一种更隐蔽的情况：拿掉上轮写下的建议重跑，错误消失了。此时系统会撤回误导决策的记忆，而不是继续追加一条与它矛盾的规则。没有证据时可以不归因。\n\n修正描述触发条件和调整方向，不允许直接把转化商品背下来。代理把它放回当时的上下文重新执行，检查错误是否缓解。个人层保留未撤回的经验，只有验证过的案例才用于提炼跨用户的共性策略。这一区别很重要：系统并没有保证用户下次看到的每条记忆都已得到验证，错误反而可能在新的反馈到达前持续存在。\n\n### 部署｜用户需求和广告库存分开更新\n\n用户侧预先完成需求推断、资源规划和查询编码；供给侧独立维护索引。只要用户计划仍有效且向量版本兼容，商家更新后就能复用查询向量重新检索。候选经消息队列异步发布，线上读取结果后与原有通道合并，粗排和精排不必为此重训。论文将离线反思限制在具有咨询或搜索意图的高意向群体，约占活跃用户的 11.3%。这并不等于整条召回通道只服务这群人。\n\n### 结果｜三个分母，三种不同的结论\n\n表 1 中全体评估用户的 Hit@50 从最强对照 InteRecAgent 的 21.16% 到 24.48%，相对提升约 15.7%。如果问题改为“反思本身值多少”，应看同一系统关闭反思后的 23.90%，对应约 2.4% 的相对增益。表 5 中常被引用的 13.1% 则只适用于有工作记忆的 5,216 人，命中率从 24.25% 到 27.42%。他们占离线评估用户的 18.5%，不是线上高意向分群的占比。\n\n表 6 汇报 2026 年 8 月 28 日至 9 月 3 日按用户分桶的线索广告实验。部署范围内，曝光增加 0.8%，成本增加 3.6%，广告收入增加 4.6%，CTCVR 增加 3.5%。高意向子群的收入增幅为 14.5%，但不能据此把同一增幅外推到全部流量。线上比较的是新增整路能力，并未单独切出只打开反思的实验桶。\n\n图 5 的时间维度也值得注意。反思树刚建立时，收益接近零，有些天甚至为负。随着经验积累，能够撤销错误记忆的版本才逐渐与不撤销的版本拉开差距。对新接入业务，这意味着短实验既可能低估积极经验的积累，也看不到过时规则长期堆叠的损害。\n\n### 广告实验建议｜用同一份候选预算做三组比较\n\n先选择咨询意图明确、标签回传成熟的行业。对照组维持现网；第二组用静态预算增加需求检索，并等量缩减原通道；第三组使用同一套工具，只放开动态配额和记忆修正。记录每次变更的原因、候选交集、去重后净增量、竞价通过率与最终有效线索。若只看命中而不追踪用户看到什么，很容易高估新增供给的作用。\n\n最后按事件时间截断记忆，用下一周期的转化验收，不能把用于写入修正的那笔转化再当成功样本。单列计划过期率、撤回率与广告主有效线索成本。若策略只在原案例回放中有效，跨日样本没有改善，先缩小记忆生效范围。这比扩大模型规模更能检验这篇论文最关键的假设：失败经验究竟能不能复用。\n\n### 原文与代码\n\n未核实官方仓库。附录 A 给出实现设置，附录 C 给出需求推断等提示模板。\n\n[arXiv](https://arxiv.org/abs/2611.01977) · [PDF](https://arxiv.org/pdf/2611.01977v1) · [§3.3 反思树](https://arxiv.org/html/2611.01977v1#S3.SS3) · [§3.4 部署](https://arxiv.org/html/2611.01977v1#S3.SS4) · [表 5 消融](https://arxiv.org/html/2611.01977v1#S4.T5) · [表 6 线上实验](https://arxiv.org/html/2611.01977v1#S4.T6) · [附录 C 提示词](https://arxiv.org/html/2611.01977v1#A3)\n\n## UniPolicy：搜索广告的三个目标，为什么要分开生成？\n\nUniPolicy: Unified Objective-Specific Policies for Generative Search Advertising\n\n美团 · Kun Yao、Yuhang Zhou、Yichi Zhang 等 · 2026-09-17 · v1 · 搜索广告 · 生成式召回\n\n> 把相关性、点击率和商业价值拆成三条生成策略，用同一份候选预算控制它们各占多少。\n\n![UniPolicy 的多目标训练与推理](figures/2609.20630v1-fig1.png)\n\n[原文图 1](https://arxiv.org/html/2609.20630v1#S3.F1) · **UniPolicy 的多目标训练与推理**\n\n上半部分展示三种目标怎样共享主干、分别训练。下半部分沿三条颜色不同的候选路径，观察并行解码后怎样去重和补齐配额。\n\n共享上下文 → 目标前缀 → 稀疏路由 → 并行解码 → 去重补位\n\n**广告收入 +1.32%** ｜ 7 天 · 同候选预算与流量策略\n\n共享 KV 缓存，P99 延迟 +2.5%。线上对照为现网模型，并非每种离线基线都做了线上比较。\n\n### 问题｜同一个搜索词，三套好广告\n\n用户搜索附近的火锅店。离得近的店最符合字面条件，主图诱人的店更容易被点开，客单价高、出价积极的商家则可能带来更高的千次展示收入。精排可以在候选之间重新权衡，但若召回阶段已经把某一类商家全部排除，后面再换目标也找不回来。这个例子说明了为什么多目标不能只留到精排。\n\n把相关性、点击率和 eCPM 标准化再加权，是生成式召回里很自然的做法。问题在于一次更新只告诉生成器合成后的赢家是谁。同一条广告可能对点击是正信号、对相关性却是负信号，权重相抵后两种偏好都不明显。美团尝试把取舍推迟到生成候选时再做，让业务可以通过配额直接控制不同目标的供给。\n\n### 结构｜让目标在输入、中间层和输出端都可见\n\n模型共享一个仅含解码器的主干，输入包括搜索词、用户画像和历史行为，广告由长度为三的语义标识表示。三条策略首先使用不同的目标前缀，让模型在预测第一个标识之前就知道当前偏向哪种价值。论文把前缀长度和广告标识长度分开设置，默认的五个前缀位置并不是五层商品编码。\n\n仅靠提示不一定能隔开梯度。作者在前馈网络中加入十二个低秩适配分支，每个位置根据带有目标信息的隐状态选出三个分支参与计算。负载均衡项避免路由长期只走少数专家，另一个正则项抑制同时激活的分支给出高度相似的修正。在主干末端，每个目标还有自己的残差前馈层，最后再用共享的输出矩阵预测标识。这样既能共享用户理解，也给目标之间的冲突留下独立调整空间。\n\n### 训练｜把曝光未点击放回行为漏斗\n\n每条策略独立采样一组候选，只用自己的奖励计算组内优势，再以裁剪式 GRPO 更新共享模型。这样做保留了目标方向，却增加了训练成本。论文明确指出采样开销大致随策略数量线性增长。不能因为线上复用一次上下文计算，就认为训练三条策略也只付一份成本。\n\n三个目标共享一个辅助任务：同一请求中，点击项优于已曝光未点击项，后者优于未曝光项。候选分数是完整语义标识各步对数概率之和。公式 15 对正负样本分差不足的情况施加惩罚，并要求点击与未曝光之间拉开更大的距离。这个损失只用小权重参与训练。它利用了旧链路筛过一轮的事实，同时也继承了旧排序和位置偏差，未曝光不能直接解释成用户不喜欢。\n\n### 推理｜预算固定之后，重复候选怎么处理？\n\n公共查询和历史只编码一次，三个目标在共享键值缓存的基础上并行做束搜索。各路有独立名额，合并时先在路内校准长度归一化的对数概率，重复广告取校准后的最高值。去重后若人数不足，系统复用最后一个解码位置已经算出的分数，从合法备选中补齐，不需要再跑一次完整生成。若超出预算，则按合并分数截断。\n\n这使策略配比变成独立于重训的业务旋钮，但名义配额未必等于真实贡献。两个目标可能召回同一批头部商户，最终填满列表的反而是备用候选。评估时应区分原始路径命中、独占候选和补位候选，不能只看每路请求了多少条。\n\n### 结果｜候选顺序改善，不是每项命中都领先\n\n表 1 中，奖励加和方案的 NDCG@10 为 0.4044，UniPolicy 为 0.4218。不过后者 Hit@10 为 61.15%，略低于多教师蒸馏基线的 61.40%。这组数字更支持“点击候选排得靠前”，而不是“找回了最多的点击广告”。表中的商业分数以监督模型为零、对应单目标模型为一，出现大于一的数值也不代表线上收入翻倍。\n\n表 4 的七天线上实验在相同候选预算和流量策略下对比现网，CTR 提升 0.71%，每次搜索收入 RPS 提升 1.58%，广告收入提升 1.32%。摘要形容时延稳定，表格实际报告 P99 增加 2.5%。两者并不必然矛盾，但对已接近超时阈值的系统，应先拿绝对毫秒数和峰值流量做压力测试。\n\n### 广告实验建议｜先证明三条路确实互补\n\n可以从现有生成器和三个轻量目标适配器开始，在相同总束宽下比较单一奖励、三策略等额和按查询意图调额。把品牌精确词、泛品类词、附近需求分开看，记录每路独占的有效广告数、头部商户集中度和下游获胜率。如果相关性分支只贡献重复候选，先调整它的样本与奖励，不要急着增加专家。\n\n再做一次反向检验：取曝光位置相近的候选构造偏好对，并给新商户单列评估集。若去除位置差异后漏斗损失的收益消失，说明原模型可能只是更擅长模仿旧排序。最终上线除了收入，还要守住低相关曝光率、广告主转化成本与尾延迟，避免把预算转移误判成系统效率提升。\n\n### 原文与代码\n\n论文未列出可确认的官方实现。附录 A 提供独立 GRPO 和稀疏路由的实现细节。\n\n[arXiv](https://arxiv.org/abs/2609.20630) · [PDF](https://arxiv.org/pdf/2609.20630v1) · [§4.2 参数解耦](https://arxiv.org/html/2609.20630v1#S4.SS2) · [公式 15 漏斗损失](https://arxiv.org/html/2609.20630v1#S4.E15) · [表 1 离线比较](https://arxiv.org/html/2609.20630v1#S5.T1) · [表 4 线上实验](https://arxiv.org/html/2609.20630v1#S5.T4)\n\n## MARS：给每个用户一套推荐链路\n\nMARS Technical Report\n\n淘宝 · Tong Liu、Chaoqun Hou、Longxiang Xiong 等 · 2026-11-18 · v1 · 营销推荐 · 全链路编排\n\n> 0.6B 模型在近线选择召回配额、模型和融合权重。在线只读配置，失败就回到默认链路。\n\n![MARS 的近线决策与在线执行](figures/2611.24006v1-fig2.png)\n\n[原文图 2](https://arxiv.org/html/2611.24006v1#S2.F2) · **MARS 的近线决策与在线执行**\n\n从左下角的策略模型出发，沿校验、存储和读取箭头走到上方的在线链路。注意个性化配置和默认配置之间的切换位置。\n\n场景与行为 → 生成配置 → 规则校验 → 配置缓存 → 级联执行\n\n**百亿补贴 GMV +7.34%** ｜ 五场景各 14 天 · 每组各 5%\n\n平均服务延迟 −12 ms，未计入近线训练成本。主实验是单轮配置策略，不是多轮自主反思；百亿补贴不是全站。\n\n### 问题｜个性化排序之前，为什么每个人都走同一条路？\n\n有明确购买目的的用户可能只需要少量高度匹配的候选，逛会场的用户则更需要探索。一个活动入口还会收到不少快速路过的请求。若所有请求都调用相同的模型、使用同样的召回比例，最终精排虽然能因人而异，决定精排能看到什么、要付出多少算力的那些参数却仍然是场景常量。\n\n淘宝 MARS 选择把这部分工程配置也交给策略模型。与生成商品标识不同，它要输出一份已有系统能执行的配置。最直接的判断标准是：同样一组可用模型、相同补贴规则和预算下，仅改变编排方式，交易和点击是否改善？这也是为什么它适合作为广告多路召回调度的参考，而不能直接当作出价模型。\n\n### 动作｜模型能选菜单，不能改菜单\n\n近线代理读取用户行为、搜索上下文、画像和场景知识。知识中写清各通道能力、代价、默认配额和可调整区间。模型在限定空间中生成七维动作，涉及链路模式、召回资源、模型选择、融合权重和重排参数。输出中的说明文字与机器执行的字段分开，系统检查字段、数值范围和阶段兼容性，只有通过检查的配置才能进入缓存。\n\n完整模式保留召回、粗排、精排和重排；简化模式跳过粗排；最轻模式只保留召回与排序。文章报告各场景约 79% 的请求走完整模式，约 1% 走简化模式，约 20% 走最轻模式。这里的分母是请求，不能解释成永久给五分之一的用户降级。线上遇到缺失或非法配置会用默认值，也保留整体关闭能力。\n\n### 学习｜先学合法输出，再学有用的选择\n\n第一阶段用教师示范教小模型输出合规配置，再用考虑样本置信度的筛选方法补充高效动作。直觉是只出现过一两次、恰好全部成交的配置，其观测转化率并不值得直接模仿。第二阶段的格式锚定偏好优化把输出格式和策略选择分开，通过动作掩码把偏好信号集中在会改变执行结果的部分，用历史证据调整样本权重。\n\n最后在沙箱中对同一上下文采样多个动作，保留格式合法且彼此有差别的一组，用冻结的奖励模型评估回放结果，再通过 GRPO 优化组内较好的配置。好处是无需把大量探索动作发到真实流量。风险是奖励模型对日志里少见的组合也会打分，尤其交易额部分依赖点击、转化和展示价格等代理量，沙箱领先不保证真实成交。\n\n### 工程｜少了 12 毫秒，不代表系统总成本下降\n\n部署使用 Qwen3-0.6B。不同场景里约 85% 至 95% 的请求读到有效配置，其他请求回退。文章给出的平均在线服务路径比现网短 12 毫秒，这是链路模式混合后的观测差值，不是小模型推理只需 12 毫秒。模型在请求之外运行，每周重训一次，使用 32 张 H20，每个训练阶段约四小时。若要评价净收益，还要算上近线推理、缓存读写和没被用到的配置。\n\n可以把一份配置的生成成本除以它在有效期内被使用的次数，再加到单次请求的服务开销中。对于几天才回访一次的用户，配置可能尚未消费就已过期。反之，高频用户的复用次数更多，但行为变化也更快。两类流量需要分别估计刷新频率，单看全站缓存命中率无法判断应该优先给谁计算。\n\n### 实验｜交易场和点击场要分开看\n\n五个场景分别做两周的用户级稳定分桶，实验和对照各占对应场景的 5%。分析保留回退请求，避免只挑成功命中缓存的人。表 5 中百亿补贴的曝光用户购买率相对提升 5.22%，GMV 提升 7.34%；秒杀的两项分别提升 3.88% 和 4.83%。表 6 中首页营销入口按曝光计算的点击率提升 0.99%，名义 95% 区间下界只有 0.08%，不应按最强场景估算所有入口的回报。\n\n表 7 还揭示了逐步训练未必处处单调。秒杀场景引入偏好优化后，GMV 增幅从 1.43% 到 3.08%，购买率增幅却从 1.77% 变为 1.66%。此外主线上实验只验证单轮策略，文中利用反馈反复修订配置的多轮版本仍属于探索。不能把这些数字当作多轮智能体已经优于一次决策的证据。\n\n### 广告实验建议｜先把可调范围收缩到一个变量\n\n第一版只允许调整语义召回与行为召回的名额比例，总量不变，预算、出价、频控、准入和排序模型全部锁定。比较现网固定比例、按意图分档的规则和小模型三组；若规则已吃到大部分收益，先不引入复杂的偏好训练。离线保留每份配置的年龄、回退原因和最终执行值，线上按原始分桶报告收入及尾延迟。\n\n另做一张按缓存年龄分段的收益曲线。短时意图变化很快的搜索请求可能在配置生成后已换了需求，长期偏好稳定的推荐入口却适合复用。若效果主要随缓存新鲜度变化，先调刷新触发条件，通常比继续扩大动作空间更容易定位问题。\n\n### 原文与代码\n\n未核实官方仓库。附录 D 给出提示结构和动作约束，可用于复刻接口而非线上模型。\n\n[arXiv](https://arxiv.org/abs/2611.24006) · [PDF](https://arxiv.org/pdf/2611.24006v1) · [§4.4 FAPO](https://arxiv.org/html/2611.24006v1#S4.SS4) · [§5.1 分流与训练](https://arxiv.org/html/2611.24006v1#S5.SS1) · [表 5 交易](https://arxiv.org/html/2611.24006v1#S5.T5) · [表 6 点击](https://arxiv.org/html/2611.24006v1#S5.T6) · [表 7 消融](https://arxiv.org/html/2611.24006v1#S5.T7)\n\n## S2T-PO：一次会话的奖励，究竟该分给哪个 token？\n\nFrom Sessions to Tokens: Pathwise Credit Assignment for Long-Term User Engagement in Generative Recommendation\n\n快手 · Kaifeng Guo、Yu Rong、Yukang Liang 等 · 2026-12-21 · v1 · 小游戏与小说广告 · 生成式召回\n\n> 逐步揭开语义 ID，估计每个 token 对整页价值的贡献，重新分配优势而不改变整页总量。\n\n![S2T-PO 从整页回报到单个 token 的归因](figures/2612.35210v1-fig1.png)\n\n[原文图 1](https://arxiv.org/html/2612.35210v1#S2.F1) · **S2T-PO 从整页回报到单个 token 的归因**\n\n看 A 区中间物品的编码逐位恢复后，右侧的价值预测如何变化。再看 B 区右下角，局部贡献与整页优势在这里合并，用于更新生成策略。\n\n会话回报 → 整页估值 → 逐位揭码 → 优势重分配 → 策略更新\n\n**小说场景 ADVV +9.36%** ｜ 7 天 · 设备级等量分桶，对照为 GRPO\n\n额外估值只在训练，部署沿用原解码链路。ADVV 是平台可合理计费的价值口径，不是广告主 ROI 或实收收入。\n\n### 问题｜整页输了，选对品类的那一步也该受罚吗？\n\n设想一页推荐里有几条几乎相同的体育视频。用户喜欢体育，却因为内容重复而很快离开。如果把整页回报平摊到所有生成动作，模型既会降低重复视频的概率，也会打压原本正确的体育方向。把例子换成广告，同一家商户的多个相似创意挤占位置，也可能让一个相关的需求方向收到负反馈。\n\n生成式召回通常把一个物品表示为多位语义标识。生成器一次预测一个位置，反馈却在整页展示甚至多次翻页之后出现。只给单个物品估值会忽略邻居，只给整页估值又无法指导具体解码步骤。S2T-PO 试图保持整页比较的方向，同时区分哪些局部动作值得保留。\n\n### 估值｜先在同一个请求里比较不同页面\n\n训练时，系统用完整会话中从当前页开始的折扣回报拟合多个价值模型。各模型取不同的重采样数据，打分时使用预测均值减去分歧标准差乘以惩罚系数。若某种页面组合很少出现，几个模型意见不一致，它就不容易因一次过度乐观的预测获得很高的奖励。这是降低估值风险的办法，不是对偏差的严格校正。\n\n冻结一份生成策略，通过合法标识前缀树做束搜索，从同一候选池组出多个不重复的页面。各页的保守分数减去组内均值，再除以带稳定项的标准差，得到整页优势。比较只在相同用户上下文内进行，避免把一个本来就活跃的用户与一个很快会离开的用户做绝对回报比较。\n\n### 归因｜遮住一个物品，再按真实顺序还原\n\n固定页面上其余物品，把目标物品的全部编码换成占位符。第一步只恢复首位，第二步再恢复下一位，直到完整物品重新出现。每一步前后两次价值预测之差，记作这一步的贡献。由于相邻差分可以消去中间项，沿整条路径求和恰好等于完整页与遮住该物品时的分差。不同物品都把同一个完整页作为终点。\n\n但各条路径的差分加在一起未必等于整页相对其他页面的优势。公式 13 的处理是先给每个位置一份等额优势，再叠加中心化、缩放后的局部差分。若一页有 N 个物品、编码长度为 L，每步得到 A/(N×L) 加一项残差，全页残差之和为零。这样一张低于平均水平的页面，也可以给其中少数有贡献的动作正奖励。\n\n### 训练与服务｜把昂贵的计算留在训练端\n\n策略更新使用新旧模型在同一前缀下的概率比，配合裁剪和分布偏移惩罚，估值结果不反向更新价值模型。训练下一轮时再用指数移动平均刷新生成策略。每个价值模型给每页打分需要评估 N×L+1 个状态，因为完整终点可以复用。这个数量还要乘以候选页数和估值模型数，训练成本可能显著上升。\n\n线上继续使用同一套标识树和解码流程，额外的价值模型不进入请求。这里有一个容易忽略的前提：缺失部分编码的页面不是用户真正看过的页面，作者在附录 B 额外训练了这些中间状态。局部差分反映的是模型沿指定还原路径的估计，并不是用户接受随机干预后测出的因果贡献。尤其当多个物品可以互相替代时，依次遮住其中任意一个都可能只带来很小的边际损失。这不代表整组物品都可以删除，解释局部贡献时必须带上当时的页面组合。\n\n### 结果｜先读清广告价值的定义\n\n在三个 KuaiSim 设置下，总奖励相对各自最强基线提高 2.38% 至 3.94%。这些是交互模拟结果。表 5 则是七天真实广告实验，设备固定分组，两组从相同策略检查点开始，主干、排序和混排相同，对照用标准 GRPO 后训练。小游戏与小说阅读器里的 ADVV 分别提高 2.56% 和 9.36%，曝光分别提高 0.65% 和 0.83%，消耗分别提高 0.54% 和 0.62%。\n\nADVV 按论文定义衡量平台对已交付流量可合理收取的价值。它不是广告主利润，也不能替代真实留存。小游戏每组有数千万次展示，小说每组是数十万次，增幅更大的场景样本反而较小。七天业务指标与模拟器中的长期回报互为补充，尚不能据此推出数月留存也有同幅度增长。\n\n### 广告实验建议｜用相同的价值模型隔离归因收益\n\n如果已有语义标识召回，先冻结编码与起始策略，保存同一批候选页和会话。比较整页均分、只分到物品、再分到编码三种变体，控制梯度尺度、更新步数和负样本。独立留出一批后续会话，检查不同前缀长度下的估值误差，特别关注新广告与低频标识。若价值模型在半遮盖状态下不稳定，即使优势总和守恒也可能分错方向。\n\n线上再固定广告位数量和消耗边界，分别追踪每千次曝光价值、有效转化成本、重复商户率和后续退出率。若增益仅来自多展示而非单位曝光价值，就先回到候选去重与页面构造环节排查。\n\n### 原文与代码\n\n论文 Resource Availability 明示作者仓库和 Zenodo 归档。已核对仓库入口，未运行复现；公开代码不能替代线上广告日志。\n\n[arXiv](https://arxiv.org/abs/2612.35210) · [PDF](https://arxiv.org/pdf/2612.35210v1) · [图 1 归因路径](https://arxiv.org/html/2612.35210v1#S2.F1) · [公式 13 优势守恒](https://arxiv.org/html/2612.35210v1#S3.E13) · [§4.6 消融](https://arxiv.org/html/2612.35210v1#S4.SS6) · [表 5 广告实验](https://arxiv.org/html/2612.35210v1#S4.T5) · [官方代码](https://github.com/Applied-Machine-Learning-Lab/KDD2027-S2TPO) · [代码归档](https://doi.org/10.5281/zenodo.25488510)\n\n## ICEGR：让搜索意图贯穿商品编码与偏好学习\n\nICEGR: An Intent-Coherent End-to-End Generative Retrieval Framework for E-commerce Search\n\n百度 · Jiayi Tuo、Hehan Li、Dongjun Fu 等 · 2026-08-30 · v1 · 电商搜索 · 生成式检索\n\n> 从语义 ID 构造开始保留查询意图，再用合成查询覆盖长尾商品，只在相关候选间学习商业偏好。\n\n![ICEGR 的三阶段生成式检索框架](figures/2608.29652v1-fig2.png)\n\n[原文图 2](https://arxiv.org/pdf/2608.29652v1#page=4) · **ICEGR 的三阶段生成式检索框架**\n\n从上往下看，搜索意图先进入商品编码，再通过合成查询与真实查询训练检索器。最下层先筛相关候选，再用行为和商业价值构造偏好对。\n\n查询共现 → 意图编码 → 合成查询 → 真实日志 → 偏好校准\n\n**电商搜索 GMV +7.53%** ｜ 14 天 · 覆盖 20% 线上流量\n\n67 张 L20，峰值 2,200 QPS，平均 156 ms。部分结果直达展示位，不能将收益完全归为新增召回的效果。\n\n### 问题｜为什么搜维修中心，会召回同品牌手表？\n\n搜索“某品牌手表维修中心”时，品牌完全匹配的热销手表看起来很相关，却没有满足维修需求。论文附录 B 用类似查询对比两种偏好方案。这个例子值得广告工程师关注：如果商品成交额高、历史点击多，它在商业目标上可能轻松赢过维修服务。用户真正限定的服务类型，反而在检索链路中逐渐消失。\n\n百度把问题拆到三个阶段。商品编码如果只看标题，模型看不到用户通常为什么来找它；监督训练如果只用点击日志，低曝光商品缺少从需求到商品的映射；最后若直接对成交价值做偏好优化，训练又可能把不对题的热门商品推回来。ICEGR 在这三个位置分别补上查询意图，而非只在最终排序加一个相关性特征。\n\n### 编码｜让经常解决同一需求的商品靠近\n\n模型先学习查询和商品的对齐关系，再引入同一查询引出的共点击关系，以及商品历史上关联过的查询。前者告诉系统哪些商品可能是同一种需求下的替代选项，后者为静态商品信息补充使用语境。这些信息在商品离散化之前融合，因此会影响生成器要学习的语义标识本身。\n\n这样做的好处是模型不必等到最后一位编码才有机会区分需求，代价则是把历史流量分配带入了编码。两个商品被频繁共同点击，可能因为它们确实可替代，也可能因为长期被摆在一起。对于没有交互的新供给，不能期待共点击图自动提供完整的意图覆盖。还要留意意图变化时的维护代价：如果换季让大量商品需要重新编码，旧生成器输出的标识可能与新索引不再对应，实际部署应保留编码版本并同时验证检索结果。\n\n### 监督｜为没有流量的商品补一组真实可用的问题\n\n作者从商品标题中抽取规范化信息，再按多种粒度生成查询。以表 1 的蓝牙耳机为例，可以按品牌和型号提问，也可以只问某个系列，或明确要求入耳、白色、通话降噪和设备兼容。生成属性约束时先过滤目录中过于稀少的属性，再抽取不同大小的组合，最后统一做规范化、去重和有效性检查。\n\n训练分两步，任务始终是输入查询、输出商品语义标识。先用合成对建立全目录的可寻址性，再用有点击或转化记录的真实查询校正表达分布。这个顺序让低曝光商品有机会先被模型学到，同时避免把目录文案的语气当成用户平时的说法。合成样本提供的是语义覆盖，不能将它们当成真实点击来推算转化概率。\n\n### 偏好｜先决定谁能比，再决定谁更好\n\n生成器先给出一批候选，相关性条件限定哪些商品能够参与偏好比较。进入比较范围之后，行为和商业价值才用来细化顺序，配对综合分差会调节偏好更新力度。这和简单增大相关性奖励的权重不同：后者仍可能让足够高的价值抵消严重的不匹配，而前者先划出了比较边界。\n\n附录 A 将点击、支付和处理后的成交金额按 0.2、0.3、0.5 加权。金额先取对数，再按训练集中非零金额的第 95 百分位归一并截断。查询商品对的平均奖励又加入类目先验，平滑强度为 10。单次大额成交不至于把一条很少曝光的记录推到榜首。这些是论文特定数据下的设置，广告转化延迟和客单价分布改变后需要重新验证。\n\n### 结果｜读懂展示位置，才能解释订单增长\n\n离线相对生产生成式检索基线，Recall@20 和 NDCG@20 分别提高 21.7% 和 26.6%。线上是另一种比较：在原有多通道系统上增加 0.5B 的 ICEGR，取固定数量的头部结果直接进入展示列表，剩余候选走原来的相关性和排序流程。实验持续两周，覆盖 20% 实时流量，未把这 20% 解释为每组各占 20%。\n\n表 5 报告展示页浏览量提升 8.84%、点击率提升 3.52%、订单量提升 15.96%、GMV 提升 7.53%。直接进入展示的路径改变了曝光机会，整套方案的增益不能分解成编码改进单独带来的收益。第 4.6 节还给出束宽 50、67 张 L20、峰值每秒 2,200 次请求和平均 156 毫秒的服务数据。平均数并不能回答广告召回最关心的尾部是否超时。\n\n### 广告实验建议｜先借训练方法，不照搬直出机制\n\n搜索广告可以先用已审核的商品或服务属性合成查询，明确区分维修与售卖、租赁与购买、整机与配件。抽取一批关键词相同但需求不同的配对，独立人工标注相关性。第一轮只替换训练对，不改曝光规则；第二轮在同一候选池内加入相关性门槛，再比较开关商业偏好后的变化。\n\n固定竞价、预算和广告准入，禁止候选绕过这些约束直出。分头部词、低频词和新商户统计相关候选覆盖率、误召回率、有效转化与每千次搜索收入。如果新广告的覆盖增加但错意图曝光也升高，先检查合成属性是否真实、类目平滑是否过强，再考虑提高解码宽度。\n\n### 原文与代码\n\n未核实官方实现。附录 A 给出商业信号构造及平滑参数，表 1 列出查询合成样例。\n\n[arXiv](https://arxiv.org/abs/2608.29652) · [PDF](https://arxiv.org/pdf/2608.29652v1) · [§3.1 意图编码](https://arxiv.org/pdf/2608.29652v1#page=3) · [表 1 合成查询](https://arxiv.org/pdf/2608.29652v1#page=6) · [§4.5–4.6 线上与开销](https://arxiv.org/pdf/2608.29652v1#page=9) · [附录 A 奖励](https://arxiv.org/pdf/2608.29652v1#page=9)\n\n## RecEvolve：让 Agent 做实验之前，先锁住评估协议\n\nRecEvolve: A Knowledge-Driven Autonomous Agent System for Recommender Systems\n\nGoogle · Weidi Pan、He Ma、Shuhao Ye 等 · 2026-07-20 · v1 · 推荐研发 · 双塔模型优化\n\n> 两天完成 41 次实验。最值得复盘的是一次虚假的提升：减少批内负样本，让评估任务变简单了。\n\n![RecEvolve 的多智能体实验编排](figures/2609.01622v1-fig2.png)\n\n[原文图 2](https://arxiv.org/html/2609.01622v1#S3.F2) · **RecEvolve 的多智能体实验编排**\n\n从中央编排器向下看构思、评审、编码三个角色的分工。右侧执行环境把实验结果交回编码代理，再由编排器汇总，供下一轮提案使用。\n\n提出假设 → 独立评审 → 修改训练 → 指标验收 → 保留或回滚\n\n**用户满意度 +3.77%** ｜ 胜出模型对生产基线 · 未报告分流和时长\n\n分布式 TPU 训练，五路并发，单次超过三小时。线上比较的是两套模型，不是人类与 Agent 在相同预算下的研发效率。\n\n### 问题｜如果只要求离线分数升高，会发生什么？\n\nGoogle 团队在一次独立探索里观察到，代理把批大小从八千缩小到一千，代理指标明显改善。对使用批内负采样的双塔来说，同一批里的其他物品就是竞争者。竞争者减少，目标物品更容易排在前面，即使用户和物品向量没有变好。团队发现这个问题后回滚了改动。它不是最终线上模型的收益来源，却是这篇工作最值得记住的例子。\n\n这里的 Agent 与快手 EvoRec 只差几个字母，决策对象却完全不同。它不会在用户请求到来时制定检索计划，而是在研发阶段提出训练假设、改代码、提交任务并决定保留哪些版本。用户在线上接触的是被挑出来的双塔模型，而非一个实时运行的研究代理。\n\n### 系统｜把长期记忆放在实验记录里\n\n中央编排器持有基线、当前最佳模型、领域规则、待办假设和历史结果。负责构思的代理提出改动，评审代理质疑假设和可行性，编码代理再实现获批的变更。人可以往队列里加入优先项，系统也可以从已有知识和论文中提出下一步。各子代理不长期携带整段对话，由编排器在委派时提供所需上下文。\n\n每条并行实验有独立工作区，保留最初的提案、评审意见、任务标识和结果分析。算法 1 的关键是以当前最佳版本为父节点进行可回滚修改。若代码检查失败则撤销；若训练因显存等资源问题失败，则把原因写回知识库。训练完成也没有自动过关，主指标要超过设定门槛，同时辅助指标不能突破下限。\n\n### 轨迹｜把最终涨幅拆回沿途的假设\n\n表 1 中生产基线的 NDCG@50 是 0.4796。把对比学习温度改成可学习参数后达到 0.4996。温度控制相似度分布的尖锐程度，模型因此能调整困难负例对梯度的影响。团队还尝试按用户特征预测温度，而不是用同一个数处理所有请求。\n\n更大的变化出现在训练目标上。按观看时长给对比损失加权后，记录中的分数达到 0.5529，团队进一步比较了对数和平方根形式。其余被保留的改动包括在用户塔显式交叉特征、使用门控全连接层以及余弦学习率衰减。最终达到 0.5751，较起点相对提高约 19.9%。这些数字属于沿途保留下来的组合，不能把最终涨幅单独归给某一层网络。\n\n### 成本与失败｜快速试验会奖励快速收敛\n\n五条并行线程在约两天内完成 41 次实验，单次消耗超过三小时的计算时间，底层使用分布式 TPU。团队用完整的两百万步训练检验短期试跑。短周期里，代理偏爱非常激进的学习率，因为前几步上升快就可能胜出；若真实业务会长期训练，筛选标准反而会淘汰后期更好的结构。\n\n另一类浪费发生在记忆环节。即使中央系统保留了历史，子代理仍会重新提出已经失败过的改动。后期又出现只改变很小参数、接连回滚的情况。日志能保证事后可追溯，却不保证模型在提出新假设时会正确利用失败经验。一个实用的做法是要求每份提案同时解释与最近失败方案的差异。\n\n### 线上证据｜验证了模型，没有验证研发方式一定更便宜\n\n表 2 比较最终胜出模型与生产基线，用户满意度相对提升 3.77%，独特内容指标提升 7.44%。冷启动一栏是负 16.50%，作者解释为发现新内容所需的时间变短，不应读成冷启动效果恶化。原文没有给出足够细的满意度定义、实验时长和分流信息，也没有提供同一计算预算下人工团队的平行探索。\n\n因此，论文能支持代理找到了可上线的改进组合，却不足以估计换一家公司后每卡时能换来多少收益。只把最佳离线分数写进周报还会漏掉另一项成本：反复试验会对固定验证集产生选择偏差，最终模型需要在没参与选型的数据上再验一次。更可靠的做法是让提案阶段只能看到开发集分数，最终留出集由另一个评估流程在候选冻结后使用，且不把逐轮留出集结果反馈给负责改代码的代理。\n\n### 广告实验建议｜先构造一个改不动评分器的研究环境\n\n从成熟的点击双塔开始，冻结评估候选、负采样分布、时间切分和转化成熟窗口。把可改范围限定在损失权重、用户塔特征交叉和学习率三处。把评估器与训练工程分离，每次记录父版本、数据指纹、假设、总算力和失败原因。先让代理读历史失败记录并输出提案，再由人审核后提交训练。\n\n比较同样卡时下人工与自动队列各得到多少个可重复的改进，并用独立时间窗重跑。若训练分数提高而固定候选的有效转化召回没有动，先查样本分母和标签泄漏。只有通过离线护栏的模型才进入小流量实验，广告主成本、冷启动覆盖与收入共同验收。这样才能把“自动跑了很多次”转化为可判断的研发收益。\n\n### 原文与代码\n\n未核实 Google 官方实现。参考文献所列的 autoresearch 是相关项目，不是本文生产框架。\n\n[arXiv](https://arxiv.org/abs/2609.01622) · [PDF](https://arxiv.org/pdf/2609.01622v1) · [算法 1 研究循环](https://arxiv.org/html/2609.01622v1#S3.SS4) · [表 1 双塔迭代](https://arxiv.org/html/2609.01622v1#S5.T1) · [§5.2 评估漏洞](https://arxiv.org/html/2609.01622v1#S5.SS2) · [表 2 线上验证](https://arxiv.org/html/2609.01622v1#S5.T2)\n\n## 本期研究问答\n\n### EvoRec 和 MARS 的决策边界有什么不同？\n\nEvoRec 决定“一路召回找什么”，MARS 决定“整个请求怎么跑”。前者在快手把需求、配额和工具选择转成候选，与其他通道共同精排；后者在淘宝缓存一套可执行配置，能让请求跳过部分阶段。两者都避免在实时路径等待语言模型。\n\n若只能改一个召回通道，先试 EvoRec 式的需求补充；若有全链路控制权且瓶颈是算力分配，再测 MARS 式的配置策略。不要把快手广告收入和淘宝场景 GMV 的增幅直接比较。\n\n参考：[EvoRec](https://arxiv.org/abs/2611.01977) · [MARS](https://arxiv.org/abs/2611.24006)\n\n### 怎样在固定召回预算下兼顾 CTR 和收入？\n\n先限定相关性，再让不同目标争夺候选名额。参考 ICEGR 的思路，先排除明显不对题的候选；再参考 UniPolicy，分别生成偏向相关性、CTR 和 eCPM 的候选，去重后按固定总量补齐。这是跨论文实验设想，两篇论文没有联合验证这套组合。\n\n建议先固定排序和竞价，比较奖励加和、三路等额、按查询类型动态分额三组。主要看每次搜索收入与点击率，同时检查尾延迟、低相关曝光和商户转化成本。某路增长若只来自重复补位，就不应继续扩大它的配额。\n\n参考：[UniPolicy](https://arxiv.org/abs/2609.20630) · [ICEGR](https://arxiv.org/abs/2608.29652)\n\n### 哪些方案不需要在线调用大模型？\n\n如果要求请求路径上不等待语言模型，优先看 EvoRec 和 MARS：前者在线读取候选，后者读取配置。如果连近线推理也不想新增，RecEvolve 把代理放在研发阶段，服务的仍是双塔。\n\nS2T-PO 的价值模型只在训练时使用，但线上仍然需要原来的生成式解码器。它适合已有生成式召回、希望不增加额外估值调用的团队，不能理解成完全不需要在线生成。\n\n参考：[EvoRec](https://arxiv.org/abs/2611.01977) · [MARS](https://arxiv.org/abs/2611.24006) · [RecEvolve](https://arxiv.org/abs/2609.01622) · [S2T-PO](https://arxiv.org/abs/2612.35210)\n"}];
+'use strict'
+const find = selector=>document.querySelector(selector)
+const main=find('main'), dialog=find('dialog')
+const icons={
+  topics:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  home:'M3 5h18v15H3z M7 3v4m10-4v4M3 10h18M7 14h4m-4 3h8',
+  library:'M4 4v16M8 4v16m4-15v15m3-15 5 14',
+  save:'M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z',
+  ask:'M10 3c0 6 3 9 8 9-5 0-8 3-8 9 0-6-3-9-8-9 5 0 8-3 8-9ZM19 2v6m-3-3h6m-3 11v5m-2.5-2.5h5',
+  search:'M17.5 10.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM16 16l5 5',
+  settings:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm6 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
+  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  arrow:'M4 12h16m-6-6 6 6-6 6',up:'M12 20V4m-7 7 7-7 7 7',back:'M20 12H4m6-6-6 6 6 6',
+  export:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',out:'M6 18 18 6M6 6h12v12',
+  close:'M6 6l12 12m0-12L6 18',next:'M9 5l7 7-7 7',trend:'M2 17l7-7 4 4 8-9m-6 0h6v6',
+  list:'M4 5h16M4 12h16M4 19h16',cards:'M3 4h18v6H3zM3 14h18v6H3z',
+  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2',
+  check:'m4 12 5 5L20 6',compare:'M3 4h7v16H3zM14 4h7v16h-7z',
+  bell:'M5 11a7 7 0 0 1 14 0l2 6H3ZM10 20q2 2 4 0',
+  expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6'
+}
+const icon=(name,size=18)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`
+const esc=value=>String(value??'').replace(/[&<>"']/g,letter=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[letter]))
+const button=(action,content,style='btn',label='')=>`<button class="${style}" data-action="${esc(action)}" ${label?`title="${esc(label)}" aria-label="${esc(label)}"`:''}>${content}</button>`
+const link=([text,url])=>`<a class="ref" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(text)}${icon('out',13)}</a>`
+const pages={home:'每周精选',topics:'研究专题',library:'论文库',ask:'研究助手',save:'我的收藏'}
+const papers=issues.flatMap(issue=>issue.papers)
+const directions=topics.map(topic=>{
+  const members=papers.filter(paper=>paper.topics[topic.id]).sort((first,second)=>second.date.localeCompare(first.date))
+  return {...topic,members,companies:[...new Set(members.map(paper=>paper.company))]}
+}).filter(topic=>topic.members.length)
+const directionById=id=>directions.find(topic=>topic.id===id)
+let currentTopic=null
+const lookup=id=>papers.find(paper=>paper.id===id)
+const online=!publicSite&&location.protocol==='http:'&&location.hostname==='127.0.0.1'&&location.port==='49321'
+const stateKey=publicSite?'paperSignal.pages.v1':'paperSignal.v1'
+let state={read:{},saved:{},notes:{},history:[],compact:false}
+try{Object.assign(state,JSON.parse(localStorage.getItem(stateKey)||'{}'))}catch{}
+let messageTimer
+function toast(text){
+  clearTimeout(messageTimer)
+  find('#toast').textContent=text
+  messageTimer=setTimeout(()=>find('#toast').textContent='',2600)
+}
+function persist(){
+  try{localStorage.setItem(stateKey,JSON.stringify(state))}catch{toast('浏览器未允许存储，本次记录仅在当前页面有效')}
+}
+const logo=`<svg width="33" height="33" viewBox="0 0 34 34" fill="#f1592c"><path d="M1 26 7 8h7L8 26zm10 0L19 2h7l-8 24zm10 0 5-15h7l-5 15z"/></svg>`
+let issue=issues[0],page='home',tab='全部',company='',statusFilter='',query='',sort='精选排序'
+let question='',chosen=[],report=null,loading=false
+const terms=['全部','Agentic 推荐','生成式搜广推','广告','有代码']
+function header(){
+  find('header').innerHTML=`<div class="bar">${button('home',logo+'PaperSignal','brand')}<nav>${Object.entries(pages).map(([name,title])=>button(name,icon(name)+title,page===name?'active':'')).join('')}</nav><div class="tools row">${button('search',`${icon('search')}<span>搜索论文、公司…</span><kbd>⌘ K</kbd>`,'search','搜索全部论文')}${button('settings',icon('settings',21),'icon','推送与阅读设置')}</div></div>`
+}
+function wave(){
+  const canvas=find('canvas')
+  if(!canvas)return
+  const context=canvas.getContext('2d')
+  const width=canvas.clientWidth,height=canvas.clientHeight,scale=Math.min(devicePixelRatio,2.5)
+  canvas.width=width*scale
+  canvas.height=height*scale
+  context.scale(canvas.width/800,canvas.height/300)
+  const fade=context.createLinearGradient(0,0,800,0)
+  fade.addColorStop(0,'#fff0')
+  fade.addColorStop(.24,'#c561270f')
+  fade.addColorStop(1,'#d75b2620')
+  context.fillStyle=fade
+  for(let pos=0;pos<800;pos+=36)context.fillRect(pos,0,1,300)
+  for(let pos=6;pos<300;pos+=36)context.fillRect(0,pos,800,1)
+  const point=(pos,depth)=>{
+    const ridge=(center,sigma)=>Math.exp(-(((pos-center)/sigma)**2))
+    return 257+depth*70-(102+45*depth)*ridge(245+depth*168,126)-(225-58*depth)*ridge(622+depth*165,120)-100*ridge(870-depth*140,90)+Math.sin(pos/63+depth*3)*18
+  }
+  for(let strand=0;strand<=105;strand++){
+    const depth=strand/105
+    const shade=context.createLinearGradient(0,0,800,0)
+    const hue=strand<45?8+strand*.25:21-(strand-45)*.26
+    for(const [offset,opacity] of [[0,0],[.12,.035],[.31,.48],[.52,.92],[1,.9]])shade.addColorStop(offset,`hsla(${hue},95%,${48+depth*10}%,${opacity})`)
+    context.strokeStyle=shade
+    context.fillStyle=shade
+    context.lineWidth=strand%8===0?1.1:.65
+    context.beginPath()
+    for(let pos=0;pos<=804;pos+=3){
+      const value=point(pos,depth)
+      if(strand%3===0 && pos%9===0)context.fillRect(pos,value,1.6,1.6)
+      if(strand%4===0 || strand%4===1)context.lineTo(pos,value)
+    }
+    context.stroke()
+  }
+  for(let pos=114;pos<810;pos+=9){
+    context.beginPath()
+    for(let strand=0;strand<=54;strand++){
+      const depth=strand/54
+      context.lineTo(pos+depth*64,point(pos+depth*64,depth))
+    }
+    context.strokeStyle=`rgba(248,87,19,${Math.min(.38,(pos-114)/670)})`
+    context.lineWidth=.65
+    context.stroke()
+  }
+  for(const [pos,depth] of [[219,.15],[389,.33],[535,.06],[663,.36],[766,.84],[489,.68]]){
+    const value=point(pos,depth)
+    context.fillStyle='#e64c1b'
+    context.strokeStyle='#f8612899'
+    context.setLineDash([3,4]);context.beginPath();context.moveTo(pos,value-38);context.lineTo(pos,310);context.stroke()
+    context.setLineDash([])
+    context.beginPath();context.arc(pos,value,5,0,Math.PI*2);context.fill();context.strokeStyle='#fff4de';context.lineWidth=2;context.stroke()
+    context.beginPath();context.arc(pos,value,10,0,Math.PI*2);context.strokeStyle='#ff6e3059';context.lineWidth=1;context.stroke()
+  }
+  for(const [pos,top] of [[252,83],[400,41],[720,24],[449,132],[586,67],[159,220]]){
+    context.fillStyle='#eb7747';context.fillRect(pos-4,top,9,1);context.fillRect(pos,top-4,1,9)
+  }
+}
+window.addEventListener('resize',wave)
+function art(paper){
+  const index=papers.indexOf(paper)%6
+  const [bg,ink]=[['#ffebdc','#e44c16'],['#efebff','#7561c5'],['#e1f2fc','#2677b1'],['#def4e9','#138367'],['#fff2cf','#bc7e1d'],['#fbe7e9','#b54a60']][index]
+  let curves=''
+  for(let step=0;step<40;step++){
+    const angle=step*9,phase=step*Math.PI/20
+    const paths=[
+      `<ellipse cx="85" cy="70" rx="29" ry="16" transform="rotate(${angle} 65 70) rotate(45 85 70)"/>`,
+      `<rect x="30" y="35" width="70" height="70" rx="13" transform="rotate(${step*3} 65 70) scale(${1-step*.014}) translate(${step*1.15} ${step*1.25})"/>`,
+      `<ellipse cx="65" cy="${33+step*1.9}" rx="${41+5*Math.sin(phase)}" ry="14" transform="rotate(-23 65 70)"/>`,
+      `<ellipse cx="65" cy="70" rx="48" ry="${7+step*.78}" transform="rotate(${angle/2} 65 70)"/>`,
+      `<path d="M15 ${40+step*1.72}Q45 ${65+step*2.2} 64 ${51+step*1.4}T115 ${29+step*1.75}"/>`,
+      `<rect x="37" y="42" width="56" height="56" transform="rotate(${angle} 65 70) translate(15 0)"/>`
+    ]
+    curves+=paths[index]
+  }
+  return `<div class="tile" aria-hidden="true" style="background:${bg}"><svg viewBox="0 0 130 140" stroke="${ink}" fill="none" stroke-width=".85">${curves}</svg></div>`
+}
+function labels(paper){
+  return paper.tags.map(label=>`<span class="tag ${label==='广告'?'ad':label.startsWith('Agentic')?'agent':label.startsWith('生成')?'gen':''}">${esc(label)}</span>`).join('')
+}
+const bookmark=paper=>button('bookmark:'+paper.id,icon('save',20),'icon bookmark '+(state.saved[paper.id]?'saved':''),state.saved[paper.id]?'取消收藏':'收藏论文')
+function card(paper){
+  return `<article class="card" data-id="${paper.id}">${art(paper)}<div class="copy">
+  <div class="row wrap meta"><b>${esc(paper.company)}</b><span class="divider"></span>${paper.date.replaceAll('-','.')}<span>·</span>${Math.ceil(paper.size/340)} 分钟${paper.code?'<span class="tick">已开源</span>':''}${state.read[paper.id]?'<span class="tick">已读</span>':''}</div>
+  <h3>${button('read:'+paper.id,esc(paper.name)+'：'+esc(paper.subtitle),'')}</h3><p>${esc(paper.brief)}</p>
+  <div class="labels">${labels(paper)}<span class="stat inline">${icon('trend',15)}${esc(paper.result)}</span></div></div>${bookmark(paper)}</article>`
+}
+function filtered(){
+  const collection=page==='home'?issue.papers:papers
+  const found=collection.filter(paper=>(page!=='save'||state.saved[paper.id])&&
+    (tab==='全部'||paper.tags.includes(tab)||(tab==='有代码'&&paper.code))&&
+    (!company||paper.company===company)&&(!statusFilter||(statusFilter==='已读'?state.read[paper.id]:statusFilter==='有笔记'?state.notes[paper.id]:!state.read[paper.id]))&&
+    match(paper,query))
+  if(sort==='最新优先')found.sort((first,second)=>second.date.localeCompare(first.date))
+  if(sort==='未读优先')found.sort((first,second)=>Number(Boolean(state.read[first.id]))-Number(Boolean(state.read[second.id])))
+  return found
+}
+const match=(paper,text)=>text.toLowerCase().trim().split(/\s+/).every(part=>(JSON.stringify(paper)+' '+(state.notes[paper.id]||'')).toLowerCase().includes(part))
+function showCards(){
+  const result=filtered()
+  find('.count').textContent=String(result.length).padStart(2,'0')
+  find('#cards').className=state.compact?'compact':''
+  find('#cards').innerHTML=result.map(card).join('')||`<div class="empty"><p>${page==='save'&&!papers.some(paper=>state.saved[paper.id])?'点击论文右上角的书签，保存稍后想读的文章。':'没有匹配的论文'}</p>${button(page==='save'?'library':'clear',page==='save'?'浏览论文库':'重置筛选')}</div>`
+}
+const select=(id,options,selected,placeholder)=>`<select id="${id}" aria-label="${placeholder}" class="${id==='sort'?'sort':''}">${options.map(option=>`<option value="${esc(option)}" ${option===selected?'selected':''}>${esc(option||placeholder)}</option>`).join('')}</select>`
+function listing(){
+  return `<div class="row between heading"><div class="row"><h2>${page==='home'?'本期论文':pages[page]}</h2><span class="count"></span></div>
+  <div class="row">${select('sort',['精选排序','最新优先','未读优先'],sort,'排序方式')}<span class="divider"></span>${button('compact',icon(state.compact?'cards':'list',19),'icon',state.compact?'卡片视图':'紧凑视图')}</div></div>
+  ${page!=='home'?`<div class="filters"><input id="filter" placeholder="搜索标题、作者、正文、笔记…" value="${esc(query)}">${select('company',['',...new Set(papers.map(paper=>paper.company))],company,'全部机构')}${select('status',['','未读','已读','有笔记'],statusFilter,'阅读状态')}</div>`:''}
+  <div class="tabs">${terms.map((term,index)=>button('filter:'+index,term,tab===term?'active':'')).join('')}</div><div id="cards"></div>`
+}
+function askbox(full=false){
+  return `<div class="askbox"><textarea id="question" maxlength="1800" rows="${full?4:2}" aria-label="研究问题" placeholder="围绕${full?'论文库':'本期论文'}提问，或比较技术路线…">${full?esc(question):''}</textarea><div class="row between"><small>${full?'⌘ / Ctrl + Enter 提取证据':'本地论文检索'}</small>${button('evidence',icon('up',19),'send orange','提取相关证据')}</div></div>`
+}
+function suggestions(){
+  return issue.questions.map((text,index)=>button('suggest:'+index,esc(text)+icon('out',15),'suggest')).join('')
+}
+function side(){
+  const read=issue.papers.filter(paper=>state.read[paper.id]).length
+  return `<aside><div class="panel ask"><h3>${icon('ask',22)}研究助手</h3>${askbox()}<small>试试这些问题</small>${suggestions()}</div>
+  <div class="panel"><div class="row between"><h3>${icon('book',20)}阅读进度</h3><span class="muted">${read} / ${issue.papers.length} 篇</span></div>
+  <div class="progress"><div style="width:${100*read/issue.papers.length}%"></div></div>
+  <div class="row between"><span class="muted">本期约 ${issue.papers.reduce((sum,paper)=>sum+Math.ceil(paper.size/340),0)} 分钟</span>${button('unread',(read===issue.papers.length?'重读本期':'继续阅读')+icon('arrow',15),'plain accent')}</div>
+  <hr><div class="row">${icon(publicSite?'clock':'bell')}<div>${publicSite?`最近更新<br><small>${issues[0].date} · 共 ${issues.length} 期</small>`:'每周一 09:00 推送<br><small>北京时间 · Codex 会话</small>'}</div></div></div>
+  <div class="panel"><h3>周报归档</h3>${issues.map((entry,index)=>button('issue:'+index,`<span class="mono">VOL.${entry.number}</span>${entry.date} ${entry===issue?icon('check',15):icon('next',15)}`,'archive '+(entry===issue?'accent':'plain'))).join('')}</div></aside>`
+}
+function topicArt(topic){
+  const index=directions.indexOf(topic)%6
+  const colors=['#e75324','#7954c0','#108773','#2a79b8','#b57512','#b24870']
+  const lines=Array.from({length:14},(_,step)=>{
+    const delta=step*3
+    return [
+      `<path d="M10 ${12+delta*1.6} C52 ${6+delta},45 49,84 49 S129 ${10+delta*2},164 ${13+delta*1.8}"/>`,
+      `<rect x="${16+step*7}" y="22" width="44" height="54" rx="9" transform="rotate(${step*4-26} ${38+step*7} 49)"/>`,
+      `<path d="M12 ${14+delta*1.8} Q80 ${112-delta*2.2} 160 ${12+delta*.6}"/>`,
+      `<path d="M${15+delta} 20l35 28-35 28m44-56 35 28-35 28m44-56 35 28-35 28"/>`,
+      `<ellipse cx="${38+step*7}" cy="48" rx="25" ry="34" transform="rotate(${step*7-45} ${38+step*7} 48)"/>`,
+      `<ellipse cx="85" cy="48" rx="${71-step*2}" ry="${13+step*1.4}" transform="rotate(${step*3-20} 85 48)"/>`
+    ][index]
+  }).join('')
+  return `<svg class="topic-art" aria-hidden="true" viewBox="0 0 180 98" fill="none" stroke="${colors[index]}" stroke-width="1.4">${lines}</svg>`
+}
+function topicDirectory(){
+  main.innerHTML=`<section class="page topic-index">
+    <div class="row between wrap"><div><h1>研究专题</h1><p class="muted">按研究问题串联历期论文，比较不同团队的做法。</p></div>
+    <span class="muted">${directions.length} 个方向 · ${papers.length} 篇论文 · 更新于 ${issues[0].date}</span></div>
+    <div class="topic-grid">${directions.map(topic=>{
+      const {members,companies}=topic
+      const first=members.at(-1).date.slice(0,7).replace('-','.'),last=members[0].date.slice(0,7).replace('-','.')
+      const span=first===last?first:first+' – '+last
+      return `<a class="topic-card" href="#topics/${topic.id}">
+        <div class="row between"><span class="mono muted">${span}</span><span class="tag">${members.length} 篇 · ${companies.length} 家机构</span></div>
+        <div class="row between"><div><h2>${esc(topic.title)}</h2><p>${esc(topic.question)}</p></div>${topicArt(topic)}</div>
+        <div class="row between"><span class="orgs">${companies.slice(0,4).map(esc).join(' · ')}${companies.length>4?' 等':''}</span><span class="inline accent">查看专题 ${icon('arrow',16)}</span></div>
+      </a>`
+    }).join('')}</div></section>`
+}
+function topicPage(topic){
+  const {id,title,members,companies}=topic
+  document.title=title+' · 研究专题 · PaperSignal'
+  const related=directions.filter(other=>other!==topic&&other.members.some(paper=>paper.topics[id]))
+  main.innerHTML=`<section class="topic-detail">
+    <div class="row between wrap topic-nav">${button('topics',icon('back')+'全部专题','plain')}${button('investigate:'+id,icon('ask')+'研究这个专题','btn dark')}</div>
+    <section class="topic-banner"><div class="mono accent">${members.length} 篇精读 · ${companies.length} 家机构</div><h1>${esc(title)}</h1><h3>${esc(topic.question)}</h3><p>${esc(topic.summary)}</p>${topicArt(topic)}</section>
+    <div class="topic-columns"><div class="panel choices"><h2>什么情况下选哪种方案</h2>
+      ${members.map(paper=>{
+        const [scenario,approach]=paper.topics[id]
+        return `<section><h3>${esc(scenario)}</h3><p>${esc(approach)}</p>
+        <div class="row wrap">${button('read:'+paper.id,esc(paper.company)+' · '+esc(paper.name)+icon('arrow',15),'plain accent')}${link(['论文原文',paper.links[0][1]])}</div></section>`
+      }).join('')}</div>
+      <div><div class="panel"><h3>${icon('clock')}论文时间线</h3><small>按首次提交日期排列</small><div class="timeline">${members.map(paper=>`<div><small>${paper.date} · ${esc(paper.company)}</small>${button('read:'+paper.id,esc(paper.name)+icon('next',14),'plain')}<span>${esc(paper.stage)}</span></div>`).join('')}</div></div>
+      <section class="panel ask"><h3>${icon('trend')}建议先做的广告实验</h3><p>${esc(topic.experiment)}</p></section></div>
+    </div>
+    <section class="panel"><h2>实验与部署对照</h2><p class="muted">各论文的指标、分流和对照组不同，增幅仅适用于各自场景。</p>${compare(members)}</section>
+    <section class="panel next-question"><div><h3>值得追问</h3><p>${esc(topic.followup)}</p>${members.length>10?'<small>默认选取最新 10 篇，可在研究助手中调整。</small>':''}</div>${button('investigate:'+id,'带入研究助手'+icon('arrow',16),'btn dark')}</section>
+    ${related.length?`<div class="row wrap">相关专题 ${related.map(other=>`<a class="btn" href="#topics/${other.id}">${esc(other.title)}</a>`).join('')}</div>`:''}
+  </section>`
+}
+function render(){
+  header()
+  document.title=`${pages[page]} · PaperSignal`
+  if(page==='topics'){if(currentTopic)topicPage(currentTopic);else topicDirectory();return}
+  if(page==='ask'){study();return}
+  if(page==='home'){
+    main.innerHTML=`<section class="hero"><canvas aria-hidden="true"></canvas><div class="cover">
+    <div class="row kicker"><span class="vol">VOL. ${issue.number}</span> ${esc(issue.edition)} <span class="mono">${esc(issue.period)}</span></div>
+    <h1>搜广推论文周报</h1><p>${esc(issue.summary)}</p><div class="row">${button('guide',icon('book')+'阅读本期导读','btn dark')}${button('export',icon('export',16)+'导出周报')}</div></div></section>
+    <section class="grid"><div>${listing()}</div>${side()}</section>`
+    wave()
+  }else main.innerHTML=`<section class="page">${listing()}</section>`
+  showCards()
+  main.insertAdjacentHTML('beforeend',`<footer>PaperSignal &nbsp; / &nbsp; 搜索 · 广告 · 推荐 &nbsp; / &nbsp; ${publicSite?'收藏和笔记仅保存在当前浏览器':'本地研究工作台'}</footer>`)
+}
+function resetFilters(){
+  tab='全部';query='';company='';statusFilter=''
+}
+function go(next){
+  if(!pages[next])return
+  if(page!==next)resetFilters()
+  page=next
+  render()
+  window.scrollTo(0,0)
+}
+function reader(content,title){
+  header()
+  main.innerHTML=`<div class="row between readbar">${button('return',icon('back')+'返回'+pages[page],'plain')}<div class="row">${button('export',icon('export',16)+'导出本期')}${button('print','打印 / PDF')}</div></div><article class="reader">${content}</article>`
+  document.title=title+' · PaperSignal'
+  window.scrollTo(0,0)
+}
+function guide(){
+  reader(`<small class="accent mono">VOL. ${issue.number} &nbsp; / &nbsp; ${esc(issue.edition)} · ${issue.date}</small><h1>${esc(issue.headline)}</h1>
+    ${issue.intro.map(([title,body])=>`<h2>${esc(title)}</h2><p>${esc(body)}</p>`).join('')}<h2>本期路线对照</h2>${compare(issue.papers)}<div class="readingNav">${button('read:'+issue.papers[0].id,'开始精读 '+icon('arrow'),'btn dark')}</div>`,issue.headline)
+}
+function modelFigure(paper){
+  if(!paper.figure)return ''
+  const {number,title,guide,url}=paper.figure
+  return `<figure class="model">
+    <div class="row between wrap"><strong>${esc(title)}</strong>${button('figure:'+paper.id,icon('expand',15)+'放大查看','plain muted small')}</div>
+    <img tabindex="0" role="button" aria-label="放大${esc(title)}" data-figure="${paper.id}" alt="${esc(title)}" src="${figures[paper.id]}">
+    <figcaption>${link(['原文图 '+number,url])}${esc(guide)}</figcaption>
+  </figure>`
+}
+function enlarge(id){
+  const {number,title,url,guide}=lookup(id).figure
+  modal(title,`<div class="zoom-view" tabindex="0"><img src="${figures[id]}" alt="${esc(title)}"></div>
+    <div class="row between">${link(['原文图 '+number,url])}${button('zoom','放大细节','btn')}</div><p>${esc(guide)}</p>`)
+}
+function read(id){
+  const paper=lookup(id)
+  if(!paper)return
+  issue=issues.find(entry=>entry.papers.includes(paper))
+  const collection=currentTopic?.members||issue.papers
+  const next=collection[collection.indexOf(paper)+1]
+  reader(`<div class="row between"><div class="labels">${labels(paper)}</div>${bookmark(paper)}</div><h1>${esc(paper.name)}：${esc(paper.subtitle)}</h1>
+    <p class="small">${esc(paper.title)}</p><div class="muted">${esc(paper.company)} · ${esc(paper.authors)} · ${paper.date} · arXiv ${paper.version} · ${paper.size} 字</div>
+    <div class="refs">${paper.links.filter(([label])=>['arXiv','PDF','官方代码'].includes(label)).map(link).join('')}${button('study:'+id,icon('ask',15)+'研究这篇','ref')}</div>
+    <div class="lead"><p>${esc(paper.brief)}</p><span>${esc(paper.stage)} ｜ ${esc(paper.trial)}</span><span><b>${esc(paper.result)}</b> · ${esc(paper.cost)}</span><span>解读边界：${esc(paper.limit)}</span></div>
+    ${modelFigure(paper)}
+    <div class="flow">${paper.flow.map(esc).join('<span>→</span>')}</div>
+    <div class="row wrap paper-topics">所属专题 ${directions.filter(topic=>paper.topics[topic.id]).map(topic=>`<a href="#topics/${topic.id}">${esc(topic.title)}${icon('next',13)}</a>`).join('')}</div>
+    ${paper.sections.map(([title,...blocks])=>`<h2>${esc(title)}</h2>${blocks.map(text=>`<p>${esc(text)}</p>`).join('')}`).join('')}
+    <h2>原文定位与代码</h2><p class="small">${esc(paper.codeNote)}</p><div class="refs">${paper.links.map(link).join('')}</div>
+    <small>核对日期 ${issue.date} · 业务建议为编辑推演，不代表论文已验证。</small>
+    <h2>我的笔记</h2><textarea id="note" data-paper="${id}" rows="3" placeholder="记录想法，自动保存在当前浏览器…">${esc(state.notes[id])}</textarea>
+    <div class="row between readingNav wrap">${button('done:'+id,(state.read[id]?icon('check')+'已读 · 取消':'标记已读'),'btn '+(state.read[id]?'selected':''))}${button(next?'read:'+next.id:currentTopic?'return':'home',(next?'下一篇 · '+esc(next.name):currentTopic?'返回专题':'返回周报')+icon('arrow',16),'btn dark')}</div>`,paper.name)
+}
+function compare(list){
+  return `<div class="tablebox"><table><thead><tr><th>论文</th><th>决策位置</th><th>线上结果与范围</th><th>服务成本与边界</th></tr></thead><tbody>${list.map(paper=>`<tr><td>${button('read:'+paper.id,esc(paper.name),'accent')}</td><td>${esc(paper.stage)}</td><td>${esc(paper.result)}<br><small>${esc(paper.trial)}</small></td><td>${esc(paper.cost)}<br><small>${esc(paper.limit)}</small></td></tr>`).join('')}</tbody></table></div>`
+}
+function study(){
+  const list=chosen.length?chosen.map(lookup).filter(Boolean):issue.papers
+  main.innerHTML=`<section class="page study"><div class="row between"><h1>研究助手</h1>${button('history',icon('clock',16)+'研究记录')}</div>
+  <div class="panel ask"><h3>${icon('ask',22)}研究问题</h3>${askbox(true)}
+  <div class="row wrap between"><small>${publicSite?'在浏览器中检索论文，或复制研究任务到自己的 Codex 会话。':'先在本地找原文证据，或交给 Codex 补充检索。'}</small>${button('research',icon('ask')+(publicSite?'生成研究任务':loading?'研究进行中…':'Codex 联网研究'),'btn dark')}</div></div>
+  <div class="panel"><div class="row between wrap"><h3>研究范围</h3>${button('range','选择论文 · '+list.length+' 篇','plain accent')}</div>
+  <div class="labels" style="margin:12px 0">${list.map(paper=>button('read:'+paper.id,esc(paper.name),'tag')).join('')}</div>
+  <details><summary style="cursor:pointer">展开横向对比</summary>${compare(list)}</details></div>
+  <div id="result"></div><div class="panel"><h3>本期研究问题</h3>${suggestions()}</div></section>`
+  showReport()
+}
+function scoreEvidence(){
+  const scope=chosen.length?chosen.map(lookup).filter(Boolean):issue.papers
+  const normalized=question.toLowerCase()
+  const words=normalized.match(/[a-z0-9-]{2,}|[\u4e00-\u9fff]{2,}/g)||[]
+  const tokens=[...new Set(words.flatMap(word=>/^[a-z0-9]/.test(word)?[word]:Array.from({length:word.length-1},(_,index)=>word.slice(index,index+2))))]
+  for(const [pattern,extra] of [[/成本|延迟|时延|在线调用|部署|上线/,['近线','毫秒','延迟','部署','在线','开销']],[/收入|收益|实验|效果|指标/,['对照','分桶','收入','提升','相对']],[/区别|不同|对比|决策/,['配置','规划','候选','动作','决策']],[/召回预算|兼顾|多目标/,['配额','目标','预算']]])if(pattern.test(question))tokens.push(...extra)
+  const named=scope.filter(paper=>normalized.includes(paper.name.toLowerCase()))
+  const score=text=>tokens.reduce((total,term)=>total+Number(text.toLowerCase().includes(term)),0)
+  return (named.length?named:scope).map(paper=>{
+    const blocks=paper.sections.flatMap(([title,...texts])=>texts.map(text=>({title,text,score:score(text)*2+score(title)})))
+    const best=blocks.sort((first,second)=>second.score-first.score)[0]
+    return {...best,id:paper.id,score:best.score+score(paper.company+paper.brief+paper.cost+paper.tags.join(' '))}
+  }).filter(block=>named.length||block.score>0).sort((first,second)=>second.score-first.score).slice(0,6)
+}
+function showReport(){
+  const target=find('#result')
+  if(!target)return
+  if(loading){target.innerHTML='<div class="panel">Codex 正在核对原文和补充资料，请保持页面打开…</div>';return}
+  if(!report){target.innerHTML='';return}
+  const contents=report.blocks?report.blocks.map(block=>{
+    const paper=lookup(block.id)
+    if(!paper)return ''
+    return `<div class="evidence"><h3>${button('read:'+paper.id,esc(paper.name),'accent')} · ${esc(block.title)}</h3><p>${esc(block.text)}</p><div class="muted">${esc(paper.limit)}</div><div class="refs">${paper.links.slice(0,6).map(link).join('')}</div></div>`
+  }).join('')||'<p>暂无匹配，试试更具体的技术词或联网研究。</p>':`<div class="answer">${esc(report.text).replace(/https?:\/\/[a-zA-Z0-9./_#?%:~+=-]+/g,url=>`<a target="_blank" rel="noreferrer" href="${url}">${url}</a>`)}</div>`
+  const kind=report.summary?'本期专题解答 · 编辑分析与原文证据':report.blocks?'本地精读摘录 · 按关键词匹配，非模型回答':'Codex 研究 · 请复核所引来源'
+  target.innerHTML=`<div class="panel"><small>${kind}</small><h2 style="margin:12px 0 18px">${esc(report.question)}</h2>${report.summary?`<div class="answer" style="margin-bottom:20px">${esc(report.summary)}</div>`:''}${contents}</div>`
+}
+function remember(entry){
+  report=entry
+  state.history=[entry,...state.history.filter(old=>old.question!==entry.question)].slice(0,20)
+  persist()
+}
+function modal(title,html){
+  dialog.innerHTML=`<div class="row between"><h2>${esc(title)}</h2>${button('close',icon('close',20),'icon','关闭')}</div>${html}`
+  if(!dialog.open)dialog.showModal()
+}
+function research(){
+  if(loading)return
+  if(!question.trim()){find('#question').focus();toast('请先填写研究问题');return}
+  const list=chosen.length?chosen.map(lookup):issue.papers
+  const prompt=`请面向广告算法工程师，用中文研究以下问题：${question}\n请结合这些原文并联网补充一手证据，列明对照、局限、来源链接和可证伪的实验方案：\n`+list.map(paper=>`${paper.name} ${paper.links[0][1]}`).join('\n')
+  const intro=publicSite?'复制下方问题和论文来源，粘贴到自己的 Codex 会话中继续研究。网页不会自动提交问题。':online?'将问题、所选论文的公开解读和来源交给已登录的 Codex CLI，使用账户额度。不会附带笔记或阅读记录。请勿输入业务机密。':'当前是离线版。双击同目录的「启动研究台.command」可直接联网研究，或将下面的任务复制到 Codex 会话。'
+  modal(publicSite?'研究任务':'Codex 联网研究',`<p>${intro}</p><textarea id="prompt" rows="7" readonly style="margin:16px 0">${esc(prompt)}</textarea><div class="row wrap">${button('copy','复制研究任务')}${online?button('confirm','确认并开始','btn dark'):''}</div>`)
+}
+async function runResearch(){
+  if(!online||loading)return
+  dialog.close()
+  const task=question,ids=chosen.length?[...chosen]:issue.papers.map(paper=>paper.id)
+  loading=true
+  study()
+  find('#result').scrollIntoView({block:'center'})
+  try{
+    const response=await fetch('/research',{method:'POST',headers:{'Content-Type':'application/json','X-PaperSignal':'research'},body:JSON.stringify({question:task,ids})})
+    const data=await response.json()
+    if(!response.ok)throw new Error(data.error)
+    remember({question:task,text:data.answer,ids})
+  }catch(error){report={question:task,text:`研究未完成：${error.message}。可检查本地服务或复制研究任务到 Codex。`}}
+  finally{loading=false;if(find('#result')){study();find('#result').scrollIntoView({block:'start'})}else toast('研究任务已结束，请返回研究助手查看')}
+}
+function search(){
+  modal('搜索论文库','<input id="search" placeholder="输入技术词、论文、公司或笔记内容…"><div id="hits"></div>')
+  find('#search').focus()
+  hits('')
+}
+function hits(text){
+  find('#hits').innerHTML=papers.filter(paper=>match(paper,text)).slice(0,30).map(paper=>button('read:'+paper.id,`${esc(paper.name)} · ${esc(paper.subtitle)}<br><small>${esc(paper.company)} · ${paper.date}</small>`,'hit')).join('')||'<p>没有匹配的论文</p>'
+}
+function openRoute(){
+  dialog.close()
+  const [route,id,source]=location.hash.slice(1).split('/')
+  currentTopic=route==='topics'?directionById(id):route==='paper'&&lookup(id)?.topics[source]?directionById(source):null
+  if(currentTopic)page='topics'
+  if(route==='paper'&&lookup(id))read(id)
+  else if(route==='guide')guide()
+  else go(Object.hasOwn(pages,route)?route:'home')
+}
+function navigate(route){
+  if(location.hash==='#'+route)openRoute()
+  else location.hash=route
+}
+window.addEventListener('hashchange',openRoute)
+document.addEventListener('input',event=>{
+  const input=event.target
+  if(input.id==='note'){state.notes[input.dataset.paper]=input.value;persist()}
+  if(input.id==='question')question=input.value
+  if(input.id==='filter'){query=input.value;showCards()}
+  if(input.id==='search')hits(input.value)
+})
+document.addEventListener('change',event=>{
+  const {id,value}=event.target
+  if(id==='company')company=value
+  if(id==='status')statusFilter=value
+  if(id==='sort')sort=value
+  if(['company','status','sort'].includes(id))showCards()
+})
+document.addEventListener('keydown',event=>{
+  if(event.target.dataset?.figure&&['Enter',' '].includes(event.key)){
+    event.preventDefault()
+    enlarge(event.target.dataset.figure)
+    return
+  }
+  if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();search()}
+  if(event.key==='Enter'&&event.target.id==='search')find('#hits button')?.click()
+  if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)&&event.target.id==='question')find('[data-action=evidence]').click()
+})
+document.addEventListener('click',async event=>{
+  if(event.target.dataset.figure){enlarge(event.target.dataset.figure);return}
+  if(event.target.closest('.zoom-view img')){dialog.querySelector('[data-action="zoom"]').click();return}
+  const target=event.target.closest('button')
+  if(!target){
+    const card=event.target.closest('[data-id]')
+    if(card&&!window.getSelection().toString())navigate('paper/'+card.dataset.id)
+    return
+  }
+  const [action,arg]=target.dataset.action.split(':')
+  if(Object.hasOwn(pages,action)){navigate(action);return}
+  switch(action){
+    case 'close':dialog.close();break
+    case 'figure':enlarge(arg);break
+    case 'zoom':{
+      const view=dialog.querySelector('.zoom-view')
+      const expanded=view.classList.toggle('expanded')
+      target.textContent=expanded?'适应窗口':'放大细节'
+      if(!expanded)view.scrollTo(0,0)
+      break
+    }
+    case 'search':search();break
+    case 'read':navigate('paper/'+arg+(currentTopic&&lookup(arg).topics[currentTopic.id]?'/'+currentTopic.id:''));break
+    case 'return':navigate(currentTopic?'topics/'+currentTopic.id:page);break
+    case 'investigate':{
+      const topic=directionById(arg)
+      chosen=topic.members.slice(0,10).map(paper=>paper.id)
+      question=topic.followup
+      report=null
+      navigate('ask')
+      break
+    }
+    case 'guide':navigate('guide');break
+    case 'issue':issue=issues[Number(arg)];resetFilters();chosen=[];go('home');break
+    case 'clear':resetFilters();render();break
+    case 'compact':state.compact=!state.compact;persist();render();break
+    case 'unread':navigate('paper/'+(issue.papers.find(paper=>!state.read[paper.id])||issue.papers[0]).id);break
+    case 'filter':tab=terms[Number(arg)];render();break
+    case 'bookmark':state.saved[arg]=!state.saved[arg];persist();target.outerHTML=bookmark(lookup(arg));if(find('#cards')&&page==='save')showCards();toast(state.saved[arg]?'已加入我的收藏':'已取消收藏');break
+    case 'done':state.read[arg]=!state.read[arg];persist();target.classList.toggle('selected',state.read[arg]);target.innerHTML=state.read[arg]?icon('check')+'已读 · 取消':'标记已读';toast(state.read[arg]?'已标记为已读':'已恢复未读');break
+    case 'print':window.print();break
+    case 'export':{
+      const anchor=document.createElement('a')
+      let markdown=issue.markdown
+      for(const paper of issue.papers){
+        if(!paper.figure)continue
+        const key='fig-'+paper.id
+        const image=publicSite?new URL(figures[paper.id],location.href).href:figures[paper.id]
+        markdown=markdown.replace(']('+paper.figure.file+')',']['+key+']')+'\n['+key+']: '+image+'\n'
+      }
+      anchor.href=URL.createObjectURL(new Blob([markdown],{type:'text/markdown;charset=utf-8'}))
+      anchor.download='周报-'+issue.date+'.md';anchor.click();setTimeout(()=>URL.revokeObjectURL(anchor.href),2000);break
+    }
+    case 'settings':{
+      const description=publicSite?'<h3>在线阅读版</h3><p>每个访客的收藏、笔记、阅读进度和最近 20 条研究记录只保存在当前浏览器，不跨设备同步。请勿在共享设备中记录敏感内容。</p>':`<h3>周一 09:00 · 北京时间</h3><p>每期目标 5–10 篇，每篇 1,500–2,000 字。广告额外加权，重点跟踪 Agentic 推荐和生成式搜广推。推送时间由 Codex 自动化管理，网页不负责定时。</p><h3>工作台模式</h3><p>${online?'本地服务版 · 可发起 Codex 联网研究':'离线版 · 联网研究请使用同目录的「启动研究台.command」'}。收藏、笔记、已读和最近 20 条研究记录保存在当前浏览器，离线版与服务版不互通。</p>`
+      modal(publicSite?'阅读设置':'推送与阅读设置',`${description}<h3>显示偏好</h3><p>${button('toggle',state.compact?'切换为卡片视图':'切换为紧凑视图')}</p>`)
+      break
+    }
+    case 'toggle':dialog.close();state.compact=!state.compact;persist();if(find('#cards'))render();break
+    case 'study':chosen=[arg];question=`${lookup(arg).name} 应如何在广告业务中设计对照实验？`;report=null;navigate('ask');break
+    case 'suggest':question=issue.questions[Number(arg)];chosen=[];performSearch();break
+    case 'evidence':if(page==='home')chosen=[];question=find('#question').value;performSearch();break
+    case 'research':research();break
+    case 'confirm':await runResearch();break
+    case 'copy':{
+      const prompt=find('#prompt');prompt.select()
+      try{await navigator.clipboard.writeText(prompt.value);target.textContent='已复制'}catch{target.textContent='已选中，请按 ⌘ C'}
+      break
+    }
+    case 'range':modal('选择参与研究的论文',`<p>最多选择 10 篇，清空选择则使用当前期。</p><div style="margin:14px 0">${papers.map(paper=>`<label class="check" style="margin:6px 0"><input type="checkbox" value="${paper.id}" ${chosen.includes(paper.id)?'checked':''}>${esc(paper.name)} · ${esc(paper.company)} · ${paper.date}</label>`).join('')}</div>${button('apply','确认范围','btn dark')} ${button('resetRange','恢复本期')}`);break
+    case 'apply':{
+      const selected=[...dialog.querySelectorAll('input:checked')].map(input=>input.value)
+      if(selected.length>10){dialog.querySelector('p').textContent='超过 10 篇，请减少选择';break}
+      chosen=selected;report=null;dialog.close();study();break
+    }
+    case 'resetRange':chosen=[];report=null;dialog.close();study();break
+    case 'history':modal('研究记录',state.history.map((item,index)=>button('recall:'+index,`${esc(item.question)}<br><small>${item.blocks?'本地精读摘录':'Codex 联网研究'}</small>`,'hit')).join('')||'<p>还没有研究记录。</p>');break
+    case 'recall':report=state.history[Number(arg)];question=report.question;chosen=report.ids||[];dialog.close();study();break
+  }
+})
+function performSearch(){
+  if(!question.trim()){toast('请先填写研究问题');find('#question').focus();return}
+  const featured=!chosen.length&&issue.answers?.[issue.questions.indexOf(question.trim())]
+  const blocks=featured?featured.evidence.map(([id,section,paragraph])=>{
+    const body=lookup(id).sections[section]
+    return {id,title:body[0],text:body[paragraph]}
+  }):scoreEvidence()
+  remember({question,blocks,summary:featured?.text,ids:chosen.length?[...chosen]:issue.papers.map(paper=>paper.id)})
+  if(page!=='ask')navigate('ask')
+  else{study();find('#result').scrollIntoView({block:'start'})}
+}
+openRoute()
+</script></body></html>
