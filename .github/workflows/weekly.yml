@@ -9,17 +9,12 @@ concurrency:
   group: papersignal
   cancel-in-progress: false
 jobs:
-  deploy:
+  package:
     if: github.ref == 'refs/heads/main' && github.repository == 'liujianyu0824/papersignal'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -34,6 +29,26 @@ jobs:
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: pages
+  deploy:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check revision and prepare verification
+        run: |
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          mkdir pages
+          cp -R index.html latest.json figures pages/
       - id: pages
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
       - name: Check live issue and figures
