@@ -21,7 +21,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main' && github.repository == 'liujianyu0824/papersignal'
     runs-on: ubuntu-24.04
-    timeout-minutes: 195
+    timeout-minutes: 300
     permissions:
       contents: write
     outputs:
@@ -36,7 +36,7 @@ jobs:
         env:
           MODE: ${{ github.event_name == 'schedule' && 'publish' || inputs.mode || 'redeploy' }}
         run: |
-          monday=$(TZ=Asia/Shanghai date -d "$(TZ=Asia/Shanghai date +%F) -$(( $(TZ=Asia/Shanghai date +%u) - 1 )) days" +%F)
+          monday=$(TZ=Asia/Shanghai python -c 'from datetime import date,timedelta; today=date.today(); print(today-timedelta(days=today.weekday()))')
           echo "monday=$monday" >> "$GITHUB_OUTPUT"
           if [[ "$MODE" == preview ]]; then
             echo 'generate=true' >> "$GITHUB_OUTPUT"
@@ -45,7 +45,7 @@ jobs:
           if [[ "$MODE" == publish ]]; then
             if [[ ! -e "app/issues/$monday.json" ]]; then
               echo 'generate=true' >> "$GITHUB_OUTPUT"
-            elif [[ "${{ github.event_name }}" == schedule ]] && curl -fsS --max-time 20 "https://liujianyu0824.github.io/papersignal/?verify=$GITHUB_RUN_ID" | cmp -s - index.html; then
+            elif [[ "${{ github.event_name }}" == schedule ]] && node app/build.mjs --pages && python cloud/verify.py --once; then
               echo '本周已同步，跳过重复发布'
               exit 0
             fi

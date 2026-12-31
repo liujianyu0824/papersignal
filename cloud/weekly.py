@@ -92,7 +92,9 @@ topic 从{topics}选一个最相关的英文键，scenario 写该专题下适合
         tags.append(topics[topic])
     if facts['date'] < (monday - timedelta(days=7)).isoformat():
         tags.append('补录')
-    if any(value not in context.replace(',', '') for value in re.findall(r'\d+\.\d+', answer['result'].replace(',', ''))):
+    reported = ' '.join([answer['result'], answer['trial'], answer['实验与基线']]).replace(',', '')
+    numbers = set(re.findall(r'\d+\.\d+', context.replace(',', '')))
+    if not set(re.findall(r'\d+\.\d+', reported)).issubset(numbers):
         raise ValueError('摘要数字未匹配原文')
     paper = {key: answer[key] for key in 'name subtitle stage brief result trial cost limit'.split()}
     paper.update(facts, tags=tags, flow=[step.strip() for step in answer['flow'].split('→') if step.strip()],
@@ -101,6 +103,9 @@ topic 从{topics}选一个最相关的英文键，scenario 写该专题下适合
                  codeNote='原文提及代码链接，未核验仓库归属和可复现性。' if facts.get('archive') else '未从所读版本核实官方代码仓库。')
     if len(paper['flow']) < 2:
         paper['flow'] = [answer['stage'], answer['flow']]
+    for related, relevant in [('ads', ads), ('agentic', agentic), ('generative', generative)]:
+        if relevant and related != topic:
+            paper['topics'][related] = [answer['stage'], answer['brief']]
     filename = f"{facts['id']}{facts['version']}-fig{number}.png"
     Path('figures', filename).write_bytes(png)
     print('已检查', facts['id'], paper['name'], paper['result'], topic, flush=True)
@@ -139,7 +144,7 @@ def main():
         if index >= 85:
             break
         try:
-            record = source(paper_id, today)
+            record = source(paper_id, datetime(2026, 12, 31).date() if preview else today)
             if not record:
                 continue
             papers.append(review(record))

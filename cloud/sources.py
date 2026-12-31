@@ -154,10 +154,12 @@ def source(paper_id, today):
         return record.find('meta', attrs={'name': 'citation_' + field})['content']
     if meta('arxiv_id') != paper_id:
         raise ValueError('identifier mismatch')
+    history = text_of(record.select_one('.submission-history'))
     published = date.fromisoformat(meta('date').replace('/', '-'))
-    if not 0 <= (today - published).days <= 183:
+    updated = date.fromisoformat(meta('online_date').replace('/', '-'))
+    if not 0 <= (today - max(updated, published)).days <= 183:
         return None
-    version = 'v' + re.findall(r'\[v(\d+)\]', text_of(record.select_one('.submission-history')))[-1]
+    version = 'v' + re.findall(r'\[v(\d+)\]', history)[-1]
     authors = [node['content'] for node in record.select('meta[name=citation_author]')]
     key = paper_id + version
     try:
@@ -184,7 +186,8 @@ def source(paper_id, today):
     evidence = [part for part in paragraphs if re.search(r'\d[.%]|table \d|A/B|online (?:test|experiment)|latency|baseline', part, re.I)]
     facts = dict(id=paper_id, title=meta('title'), company=company, version=version, date=published.isoformat(),
                  authors='、'.join(authors[:4]) + (' 等' if len(authors) > 4 else ''))
-    context = meta('abstract') + '\n图注 ' + caption + '\n' + '\n'.join(paragraphs)[:6200] + '\n实验\n' + '\n'.join(evidence)[:9700]
+    abstract = text_of(document.select_one('.ltx_abstract')) or meta('abstract')
+    context = abstract[:3000] + '\n图注 ' + caption[:750] + '\n' + '\n'.join(paragraphs)[:6200] + '\n实验\n' + '\n'.join(evidence)[:9700]
     refs = [['原文图 ' + str(number), anchor]]
     for node in document.select('figure.ltx_table[id]')[:5]:
         label = re.match(r'Table\s+(\d+)', text_of(node.find('figcaption')))
