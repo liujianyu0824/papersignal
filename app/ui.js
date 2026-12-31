@@ -48,7 +48,7 @@ function persist(){
 const logo=`<svg width="33" height="33" viewBox="0 0 34 34" fill="#f1592c"><path d="M1 26 7 8h7L8 26zm10 0L19 2h7l-8 24zm10 0 5-15h7l-5 15z"/></svg>`
 let issue=issues[0],page='home',tab='全部',company='',statusFilter='',query='',sort='精选排序'
 let question='',chosen=[],report=null,loading=false
-const terms=['全部','Agentic 推荐','生成式搜广推','广告','有代码']
+const terms=['全部','Agentic 推荐','生成式搜广推','广告','搜索','排序','有代码']
 function header(){
   find('header').innerHTML=`<div class="bar">${button('home',logo+'PaperSignal','brand')}<nav>${Object.entries(pages).map(([name,title])=>button(name,icon(name)+title,page===name?'active':'')).join('')}</nav><div class="tools row">${button('search',`${icon('search')}<span>搜索论文、公司…</span><kbd>⌘ K</kbd>`,'search','搜索全部论文')}${button('settings',icon('settings',21),'icon','推送与阅读设置')}</div></div>`
 }
@@ -471,7 +471,7 @@ document.addEventListener('click',async event=>{
       anchor.download='周报-'+issue.date+'.md';anchor.click();setTimeout(()=>URL.revokeObjectURL(anchor.href),2000);break
     }
     case 'settings':{
-      const description=publicSite?'<h3>在线阅读版</h3><p>每个访客的收藏、笔记、阅读进度和最近 20 条研究记录只保存在当前浏览器，不跨设备同步。请勿在共享设备中记录敏感内容。</p>':`<h3>周一 09:00 · 北京时间</h3><p>每期目标 5–10 篇，每篇 1,500–2,000 字。广告额外加权，重点跟踪 Agentic 推荐和生成式搜广推。推送时间由 Codex 自动化管理，网页不负责定时。</p><h3>工作台模式</h3><p>${online?'本地服务版 · 可发起 Codex 联网研究':'离线版 · 联网研究请使用同目录的「启动研究台.command」'}。收藏、笔记、已读和最近 20 条研究记录保存在当前浏览器，离线版与服务版不互通。</p>`
+      const description=publicSite?'<h3>在线阅读版</h3><p>每个访客的收藏、笔记、阅读进度和最近 20 条研究记录只保存在当前浏览器，不跨设备同步。请勿在共享设备中记录敏感内容。</p>':`<h3>周一 09:00 · 北京时间</h3><p>半年回顾不限篇数，常规周报精选 5–10 篇，每篇 1,500–2,000 字。广告额外加权，重点跟踪 Agentic 推荐和生成式搜广推。推送时间由 Codex 自动化管理，网页不负责定时。</p><h3>工作台模式</h3><p>${online?'本地服务版 · 可发起 Codex 联网研究':'离线版 · 联网研究请使用同目录的「启动研究台.command」'}。收藏、笔记、已读和最近 20 条研究记录保存在当前浏览器，离线版与服务版不互通。</p>`
       modal(publicSite?'阅读设置':'推送与阅读设置',`${description}<h3>显示偏好</h3><p>${button('toggle',state.compact?'切换为卡片视图':'切换为紧凑视图')}</p>`)
       break
     }

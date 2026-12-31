@@ -36,7 +36,7 @@ function figureMarkdown(paper){
 }
 for(const [index,issue] of issues.entries()){
   issue.number = String(issues.length-index).padStart(3,'0')
-  assert(issue.papers.length && issue.papers.length<=10 && issue.intro.length && issue.questions.length)
+  assert(issue.papers.length && (issue.edition==='半年回顾'||issue.papers.length<=10) && issue.intro.length && issue.questions.length)
   const markdown = [`# 搜广推论文周报 · VOL. ${issue.number} · ${issue.edition}`,`${issue.period} ｜ ${issue.papers.length} 篇精读 ｜ ${issue.date} 发布`,`## ${issue.headline}`,issue.summary,...issue.intro.map(([heading,text])=>`### ${heading}\n\n${text}`)]
   for(const paper of issue.papers){
     for(const key of 'id date name company authors title subtitle tags stage brief flow result trial cost limit refs codeNote sections'.split(' '))assert(paper[key]?.length,`${paper.name}: ${key}`)
@@ -88,13 +88,12 @@ function publish(name,contents){
   renameSync(name+'.tmp',name)
 }
 for(const issue of issues)publish(`../周报-${issue.date}.md`,issue.markdown)
-if(!process.argv.includes('--pages'))publish('../offline.html',page(false))
+if(!process.argv.includes('--public-only'))publish('../index.html',page(false))
 export function buildPages(){
   mkdirSync('../pages/figures',{recursive:true})
   const site=page(true)
   assert(!/(\/Users\/|file:\/\/|github_pat_|gh[pousr]_[a-zA-Z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/i.test(site),'公开版本含有本机路径或敏感字段，请核查')
   publicFiles.set('index.html',Buffer.from(site))
-  publish('../index.html',site)
   const latest=issues[0]
   const digest={date:latest.date,number:latest.number,headline:latest.headline,summary:latest.summary,intro:latest.intro,papers:latest.papers.map(({id,name,company,title,brief,trial,result,limit,topics,figure})=>({id,name,company,title,brief,trial,result,limit,topics:Object.keys(topics),figure:figure?.file}))}
   publicFiles.set('latest.json',Buffer.from(JSON.stringify(digest,null,2)+'\n'))

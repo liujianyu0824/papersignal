@@ -1,0 +1,386 @@
+{
+  "date": "2026-12-31",
+  "number": "001",
+  "headline": "生成器拿到的是地址，广告系统要交付的是有效候选",
+  "summary": "半年回顾 · 22 篇工业界精读。生成式召回如何通过投放校验？Agent 的改动怎样证明有效？",
+  "intro": [
+    [
+      "怎么读这 22 篇",
+      "如果只读三篇，先看淘宝闪购 TS-GEAR、抖音 GEAR 和 Meta Beyond IPS。前两篇分别处理进不了候选集、进了候选集却挑不对广告的问题，第三篇解释上线前怎样判断哪一版更值得试。做模型服务可先读 GRACE、Yandex 和 Moira；关注 Agent 的读者可把 EvoRec、MARS、AURA、AdLoop 和 RecEvolve 连起来读，逐篇标出代理能改变什么，以及谁负责验收。"
+    ],
+    [
+      "选稿方法与证据边界",
+      "按 2026 年 7 月 1 日至 12 月 31 日首次提交日期选文。检索 arXiv cs.IR 六个月列表（共 2,974 条列表记录，含交叉列出），结合工业系统线索筛选，逐篇核对所读版本。以生产覆盖、线上对照、可复用系统设计和可复现实验作为影响力线索，不按短期引用量排榜。广告加权，搜广推不设配额。包含离线研究与未奏效的尝试，不能把 22 篇都理解成已上线的成功案例。"
+    ],
+    [
+      "召回的三道关口",
+      "先查目标有没有被生成。抖音 GEAR 让量化器和生成器一起更新，Shopify 用共享语义标识连接搜推。再查能不能投放。淘宝闪购把地理条件提前，Meta GRACE 在前缀上匹配定向，腾讯 ANGLE 只展开仍有广告的摘要。最后查具体物品能否留下。SnapLGR 的标识命中、视频命中和线上时长给出了三种完全不同的增长幅度。建议分别记录三个环节的分母。"
+    ],
+    [
+      "搜索什么时候该保留旧路径",
+      "微信 WeSearch 让聚类负责缩小搜索空间，精确词法仍有独立价值；小红书 MMIntentFlow 则改变相关性的定义，同一张图要按找同款还是问用法采用不同证据。若已有语义召回，优先测移除某路后全池少了多少正例。Shopify 每路取二百个候选时，SID-LLM 的独占增量为 2.65 个百分点，比只报单路召回更接近工程决策。"
+    ],
+    [
+      "模型预算应该花在哪里",
+      "Netflix 用一次预填充换全目录评分，Yandex 缓存长期状态，Meta Mosaic 把多种用户塔供下游复用，腾讯 CCFormer 在网络内部逐层压缩，Moira 在请求之间分配算力。它们分别改变输出形式、更新时间、复用范围、序列结构和流量分档。先确定预算瓶颈所在，再选择模型。"
+    ],
+    [
+      "Agent 的证据链",
+      "EvoRec 能改一路广告召回，MARS 能选整套推荐配置，RecEvolve 改的是下一次训练。AdLoop 用反馈集诊断字段再生成监督，终测保持隔离。AURA 的两种改法没能改善目标会话，提醒我们诊断量表进步不等于修复成功。建议固定评估器，留出未来一周和独立失败人群，再让 Agent 提案。"
+    ],
+    [
+      "生成式召回的分歧在于怎么分配学习信号",
+      "百度 ICEGR 先限定哪些商品有资格被比较；美团 UniPolicy 为不同目标保留独立的生成路径；快手 S2T-PO 再把整页反馈拆到每一步解码。对应三个不同故障：商品不对题、多个目标互相抵消、延迟反馈奖错了动作。不要从模型大小开始选方案，先抽样定位候选在哪一环丢失。"
+    ],
+    [
+      "给广告团队的首个实验",
+      "如果只能立一个小项目，建议固定候选总量，选一类有明确搜索信号的请求，比较固定配额和按意图分档的配额。先记录新增有效候选通过精排和竞价的比例，再看每千次请求收入、广告主成本和 P99。若增量候选几乎全被过滤，优先修相关性或资格校验，不急着训练更复杂的 Agent。以上是编辑建议，不是论文结论。"
+    ]
+  ],
+  "papers": [
+    {
+      "id": "2611.01977",
+      "name": "EvoRec",
+      "company": "快手",
+      "title": "EvoRec: A Unified Self-Evolving Agentic Recommender with Dynamic Reflection Trees",
+      "brief": "用反思树区分需求误判、规划失误和记忆误导，把验证过的修正带入下一次召回。",
+      "trial": "7 天 · 线索广告，实验与对照各约 5% 流量",
+      "result": "广告收入 +4.6%",
+      "limit": "新增召回通道的整体收益，不等于反思模块的独立增益。",
+      "topics": [
+        "agentic",
+        "ads",
+        "evolution"
+      ],
+      "figure": "figures/2611.01977v1-fig2.png"
+    },
+    {
+      "id": "2609.20630",
+      "name": "UniPolicy",
+      "company": "美团",
+      "title": "UniPolicy: Unified Objective-Specific Policies for Generative Search Advertising",
+      "brief": "把相关性、点击率和商业价值拆成三条生成策略，用同一份候选预算控制它们各占多少。",
+      "trial": "7 天 · 同候选预算与流量策略",
+      "result": "广告收入 +1.32%",
+      "limit": "线上对照为现网模型，并非每种离线基线都做了线上比较。",
+      "topics": [
+        "generative",
+        "ads",
+        "semantic-id",
+        "rl"
+      ],
+      "figure": "figures/2609.20630v1-fig1.png"
+    },
+    {
+      "id": "2611.24006",
+      "name": "MARS",
+      "company": "淘宝",
+      "title": "MARS Technical Report",
+      "brief": "0.6B 模型在近线选择召回配额、模型和融合权重。在线只读配置，失败就回到默认链路。",
+      "trial": "五场景各 14 天 · 每组各 5%",
+      "result": "百亿补贴 GMV +7.34%",
+      "limit": "主实验是单轮配置策略，不是多轮自主反思；百亿补贴不是全站。",
+      "topics": [
+        "agentic",
+        "rl"
+      ],
+      "figure": "figures/2611.24006v1-fig2.png"
+    },
+    {
+      "id": "2612.35210",
+      "name": "S2T-PO",
+      "company": "快手",
+      "title": "From Sessions to Tokens: Pathwise Credit Assignment for Long-Term User Engagement in Generative Recommendation",
+      "brief": "逐步揭开语义 ID，估计每个 token 对整页价值的贡献，重新分配优势而不改变整页总量。",
+      "trial": "7 天 · 设备级等量分桶，对照为 GRPO",
+      "result": "小说场景 ADVV +9.36%",
+      "limit": "ADVV 是平台可合理计费的价值口径，不是广告主 ROI 或实收收入。",
+      "topics": [
+        "generative",
+        "ads",
+        "semantic-id",
+        "rl"
+      ],
+      "figure": "figures/2612.35210v1-fig1.png"
+    },
+    {
+      "id": "2608.29652",
+      "name": "ICEGR",
+      "company": "百度",
+      "title": "ICEGR: An Intent-Coherent End-to-End Generative Retrieval Framework for E-commerce Search",
+      "brief": "从语义 ID 构造开始保留查询意图，再用合成查询覆盖长尾商品，只在相关候选间学习商业偏好。",
+      "trial": "14 天 · 覆盖 20% 线上流量",
+      "result": "电商搜索 GMV +7.53%",
+      "limit": "部分结果直达展示位，不能将收益完全归为新增召回的效果。",
+      "topics": [
+        "generative",
+        "semantic-id"
+      ],
+      "figure": "figures/2608.29652v1-fig2.png"
+    },
+    {
+      "id": "2609.01622",
+      "name": "RecEvolve",
+      "company": "Google",
+      "title": "RecEvolve: A Knowledge-Driven Autonomous Agent System for Recommender Systems",
+      "brief": "两天完成 41 次实验。最值得复盘的是一次虚假的提升：减少批内负样本，让评估任务变简单了。",
+      "trial": "胜出模型对生产基线 · 未报告分流和时长",
+      "result": "用户满意度 +3.77%",
+      "limit": "线上比较的是两套模型，不是人类与 Agent 在相同预算下的研发效率。",
+      "topics": [
+        "evolution"
+      ],
+      "figure": "figures/2609.01622v1-fig2.png"
+    },
+    {
+      "id": "2609.39327",
+      "name": "GEAR",
+      "company": "抖音",
+      "title": "Generative End-to-end Ad Retrieval at Douyin",
+      "brief": "让编码器、生成器和桶内重排一起训练。即使几百条广告共用一个编码，也能依据本次请求决定谁进入精排。",
+      "trial": "7 天，每实验组 5% 流量，原系统加一路召回",
+      "result": "ADVV +0.658%",
+      "limit": "ADVV 为广告主价值指标，不等于平台收入或实际转化量。",
+      "topics": [
+        "ads",
+        "semantic-id",
+        "generative"
+      ],
+      "figure": "figures/2609.39327v1-fig1.png"
+    },
+    {
+      "id": "2611.12180",
+      "name": "TS-GEAR",
+      "company": "淘宝闪购",
+      "title": "TS-GEAR: Taobao Shangou GEnerative Ad Retrieval",
+      "brief": "把地理前缀与商户语义分开编码，再用去重后真正新增的商户覆盖来分配奖励。",
+      "trial": "7 天，20% 流量，现有多路召回增加 0.1B 模型",
+      "result": "广告收入 +4.2%",
+      "limit": "曝光同时增加 3.8%，收入涨幅不能全部归因于单次展示效率。",
+      "topics": [
+        "ads",
+        "generative",
+        "rl",
+        "semantic-id"
+      ],
+      "figure": "figures/2611.12180v2-fig2.png"
+    },
+    {
+      "id": "2608.00938",
+      "name": "GRACE",
+      "company": "Meta",
+      "title": "GRACE: Generative Recommender Acceleration Engine for Real-Time Ads Retrieval",
+      "brief": "把投放规则压缩到语义前缀上，尽早放弃不合格的分支，再按宽束、短序列的形状重排注意力计算。",
+      "trial": "表 3，目录约束对比目录约束加 GTM",
+      "result": "最终通过率 23.55% → 40.42%",
+      "limit": "通过率和延迟是工程指标，论文没有用它们证明收入增长。",
+      "topics": [
+        "ads",
+        "generative",
+        "serving"
+      ],
+      "figure": "figures/2608.00938v2-fig1.png"
+    },
+    {
+      "id": "2609.18296",
+      "name": "ANGLE",
+      "company": "腾讯",
+      "title": "One-Step Retrieval Framework for Real-Time Sponsored Search Ads Using Hierarchical Text Representations",
+      "brief": "把商业意图和短摘要作为两层检索键，结合实时库存构造约束树，让生成、相关性判断和商业偏好共同训练。",
+      "trial": "5 天，20% 流量，WTS 的 GMV 同期 +2.16%",
+      "result": "WTS 消耗 +1.81%",
+      "limit": "论文以匿名场景披露结果，不能把不同场景的最大涨幅合并。",
+      "topics": [
+        "ads",
+        "search",
+        "generative"
+      ],
+      "figure": "figures/2609.18296v2-fig1.png"
+    },
+    {
+      "id": "2607.14331",
+      "name": "Long-History Transformers",
+      "company": "Yandex",
+      "title": "Long-History User Transformers for Real-Time Ad Ranking",
+      "brief": "把长期兴趣放到异步管线，线上只编码近期动作。缓存向量的更新频率和模型重训频率可以分开设计。",
+      "trial": "生产 A/B，另在 YAN 全网络记录收入 +0.43%",
+      "result": "搜索广告收入 +2.26%",
+      "limit": "搜索与联盟库存的指标范围不同，延迟不增仍需承担离线资源。",
+      "topics": [
+        "ads",
+        "sequence",
+        "serving"
+      ],
+      "figure": "figures/2607.14331v1-fig2.png"
+    },
+    {
+      "id": "2607.24015",
+      "name": "Mosaic",
+      "company": "Meta",
+      "title": "Mosaic: A Fleet of User Embedding Specialists for Recommendation at Meta",
+      "brief": "把稀疏记忆、密集统计、行为序列和下游监督分给四类用户塔，用下游增量决定哪些向量值得长期维护。",
+      "trial": "表 7，匿名产品场景的线上 A/B",
+      "result": "三个场景主指标 +0.10% 至 +0.28%",
+      "limit": "主指标未统一披露，不能把这些相对增幅命名为 CTR 或收入。",
+      "topics": [
+        "sequence",
+        "serving"
+      ],
+      "figure": "figures/2607.24015v1-fig2.png"
+    },
+    {
+      "id": "2607.28070",
+      "name": "CCFormer",
+      "company": "腾讯",
+      "title": "CCFormer: Efficient Cross-Field Interaction and Hierarchical Sequence Compression for Industrial Recommendation at Tencent",
+      "brief": "候选与用户通过分字段注意力读取历史，历史自身用局部混合和逐层压缩，减少长序列上的重复计算。",
+      "trial": "两周用户级 A/B，四个场景分别对比各自生产模型",
+      "result": "场景二广告收入 +1.71%",
+      "limit": "其他场景同时改变序列长度和基线，最高 CTR 与最高收入来自不同实验。",
+      "topics": [
+        "sequence",
+        "serving"
+      ],
+      "figure": "figures/2607.28070v2-fig2.png"
+    },
+    {
+      "id": "2612.00834",
+      "name": "Moira",
+      "company": "腾讯广告",
+      "title": "Scenario- and Value-Aware Model Scaling for Ad Ranking on Heterogeneous Traffic",
+      "brief": "按广告位每请求收入分配模型容量，两个分支都用全量样本训练，并在网络内部反复注入场景信息。",
+      "trial": "12 天 A/B，分层流量约两成走大分支",
+      "result": "整体 GMV +1.96%",
+      "limit": "全局口径包含未分层的保量合约广告，不能按请求比例直接加权两组 GMV 增幅。",
+      "topics": [
+        "ads",
+        "serving"
+      ],
+      "figure": "figures/2612.00834v1-fig3.png"
+    },
+    {
+      "id": "2611.00530",
+      "name": "WeSearch",
+      "company": "微信",
+      "title": "WeSearch: A Unified Model-Centric Retrieval Framework for WeChat Search",
+      "brief": "微信用聚类缩小检索空间，在候选内部恢复文档细节，并保留一条词法路径补充精确匹配。",
+      "trial": "一个月全流量 A/B，搜索 CTR 同期 +0.68%",
+      "result": "人均文章点击 +2.27%",
+      "limit": "系统级收益包含索引、样本与服务改造，不是单一聚类算法的独立贡献。",
+      "topics": [
+        "search",
+        "serving"
+      ],
+      "figure": "figures/2611.00530v1-fig2.png"
+    },
+    {
+      "id": "2611.08804",
+      "name": "SID-LLM",
+      "company": "Shopify",
+      "title": "Generative Search and Recommendation at Shopify",
+      "brief": "搜索追求相关性和快速返回，首页推荐更依赖购买覆盖。共享模型之后，两个场景仍然需要各自的候选展开策略。",
+      "trial": "表 19，首页推荐 A/B，归因订单口径",
+      "result": "首页受影响位置订单 +7.95%",
+      "limit": "该数字不代表全站订单，更不代表搜索端的订单提升。",
+      "topics": [
+        "generative",
+        "search",
+        "semantic-id"
+      ],
+      "figure": "figures/2611.08804v2-fig1.png"
+    },
+    {
+      "id": "2611.20448",
+      "name": "MMIntentFlow",
+      "company": "小红书",
+      "title": "MMIntentFlow: An Intent-Driven Real-Time Multimodal Search System with Image-Text Queries at Xiaohongshu",
+      "brief": "先判断图文查询要求什么证据，把意图写入训练标签与重排规则，让图片相似度不再决定全部候选。",
+      "trial": "用户级 A/B，相对原视觉搜索加重排系统",
+      "result": "Top-4 QCTR +28.17%",
+      "limit": "前四位查询点击和全页查询点击口径不同，实验未证明广告转化提升。",
+      "topics": [
+        "search",
+        "serving"
+      ],
+      "figure": "figures/2611.20448v3-fig4.png"
+    },
+    {
+      "id": "2608.10257",
+      "name": "GenRec",
+      "company": "Netflix",
+      "title": "GenRec: An LLM-Backed Recommendation Ranker at Netflix",
+      "brief": "用领域语言模型读懂观看历史，再通过目录评分头一次给内容打分。核心选择是哪些行为值得占用上下文。",
+      "trial": "约 10% 流量、4 周，核心线上指标相对 +0.006%",
+      "result": "离线 MRR 相对 +1.6%",
+      "limit": "线上核心指标名称未披露；四十倍的数据差只针对第二阶段标注样本。",
+      "topics": [
+        "sequence",
+        "serving"
+      ],
+      "figure": "figures/2608.10257v2-fig1.png"
+    },
+    {
+      "id": "2607.28895",
+      "name": "SnapLGR",
+      "company": "Snap",
+      "title": "LLM-Based Generative Retrieval for Snapchat Content Recommendation",
+      "brief": "先把共同观看关系写进视频编码，再让小语言模型学习这些新词。离线生成的语义路径还要展开为可服务的视频。",
+      "trial": "7 天生产 A/B，对照为原 T5 召回",
+      "result": "观看时长 +0.37%",
+      "limit": "离线表 3 的两倍提升按标识统计，不能当成视频命中或在线消费的倍数。",
+      "topics": [
+        "generative",
+        "semantic-id",
+        "serving"
+      ],
+      "figure": "figures/2607.28895v4-fig1.png"
+    },
+    {
+      "id": "2612.01814",
+      "name": "AdLoop",
+      "company": "快手",
+      "title": "AdLoop: An Agentic Feedback Loop for Domain-Specific LLMs Post-Training in Local-Life Service Advertising",
+      "brief": "四个 Agent 围绕一张广告理解卡分工，把错误聚合到受众、时机和履约等字段，再重分配下一轮监督样本。",
+      "trial": "LocalAds-Bench，Qwen3-8B 从 60.24% 到 69.85%",
+      "result": "表 1 准确率 +9.61 个百分点",
+      "limit": "摘要页写 69.67%，正文表 1、2、4 一致为 69.85%，按正文报告。没有线上收入证据。",
+      "topics": [
+        "ads",
+        "agentic",
+        "evolution"
+      ],
+      "figure": "figures/2612.01814v1-fig2.png"
+    },
+    {
+      "id": "2609.16625",
+      "name": "AURA",
+      "company": "流媒体平台 A / B",
+      "title": "AURA: Agentic Diagnosis and Refinement for Production Recommender Systems at Scale",
+      "brief": "从坏会话归并出可核验的失败类型，再关联代码和特征定义。论文也报告了两个看似合理却没能改善目标人群的修复。",
+      "trial": "两个匿名平台生产日志，目标切片 1911 个会话",
+      "result": "平台 A 诊断量表 15/25 → 23/25",
+      "limit": "量表评价诊断流程，两个候选修改均未证实目标人群排序改善。",
+      "topics": [
+        "agentic",
+        "evolution",
+        "evaluation"
+      ],
+      "figure": "figures/2609.16625v1-fig1.png"
+    },
+    {
+      "id": "2610.40112",
+      "name": "Beyond IPS",
+      "company": "Meta",
+      "title": "Beyond IPS: Reliable Counterfactual Evaluation in Multi-Stage Ad Systems without Logged Propensities",
+      "brief": "用多分类模型区分真实曝光与不同策略回放，按候选策略的混合分布训练共享奖励模型，再用真实分流结果检查选型。",
+      "trial": "生产 CTR 实验，IPS 对比加权 DR，五个候选、50 次子采样",
+      "result": "选优准确率 0.24 → 0.44",
+      "limit": "这里只衡量选对策略的频率，绝非点击率从 24% 升至 44%。",
+      "topics": [
+        "ads",
+        "evaluation"
+      ],
+      "figure": "figures/2610.40112v1-fig1.png"
+    }
+  ]
+}

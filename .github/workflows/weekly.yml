@@ -1,111 +1,39 @@
-name: PaperSignal weekly
+name: PaperSignal Pages
 on:
-  schedule:
-    - cron: '0 1 * * 1'
-    - cron: '37 3 * * 1'
   workflow_dispatch:
-    inputs:
-      mode:
-        description: '重发已有内容、试写单篇或生成本周刊'
-        type: choice
-        options: [redeploy, preview, publish]
-        default: redeploy
   push:
     branches: [main]
-    paths: ['.github/workflows/weekly.yml', 'app/**', 'figures/**', 'cloud/**']
+    paths: ['.github/workflows/weekly.yml', 'index.html', 'latest.json', 'figures/**', 'cloud/verify.py']
 permissions: {}
 concurrency:
   group: papersignal
   cancel-in-progress: false
 jobs:
-  build:
-    if: github.ref == 'refs/heads/main' && github.repository == 'liujianyu0824/papersignal'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 300
-    permissions:
-      contents: write
-    outputs:
-      publish: ${{ steps.plan.outputs.publish }}
-      revision: ${{ steps.save.outputs.revision }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          ref: main
-          persist-credentials: false
-      - id: plan
-        env:
-          MODE: ${{ github.event_name == 'schedule' && 'publish' || inputs.mode || 'redeploy' }}
-        run: |
-          monday=$(TZ=Asia/Shanghai python -c 'from datetime import date,timedelta; today=date.today(); print(today-timedelta(days=today.weekday()))')
-          echo "monday=$monday" >> "$GITHUB_OUTPUT"
-          if [[ "$MODE" == preview ]]; then
-            echo 'generate=true' >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [[ "$MODE" == publish ]]; then
-            if [[ ! -e "app/issues/$monday.json" ]]; then
-              echo 'generate=true' >> "$GITHUB_OUTPUT"
-            elif [[ "${{ github.event_name }}" == schedule ]] && node app/build.mjs --pages && python cloud/verify.py --once; then
-              echo '本周已同步，跳过重复发布'
-              exit 0
-            fi
-          fi
-          echo 'publish=true' >> "$GITHUB_OUTPUT"
-      - name: Generate reviews and extract source figures
-        if: steps.plan.outputs.generate == 'true'
-        env:
-          MODE: ${{ inputs.mode }}
-        run: |
-          pip install --disable-pip-version-check -r cloud/requirements.txt
-          bash cloud/model.sh
-          if [[ "$MODE" == preview ]]; then
-            python -u cloud/weekly.py --preview
-          else
-            python -u cloud/weekly.py
-            test -f "app/issues/${{ steps.plan.outputs.monday }}.json"
-          fi
-      - name: Validate and build public files
-        run: node app/build.mjs --pages
-      - id: save
-        if: steps.plan.outputs.publish == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git add -- index.html app/issues/*.json figures/*.png
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish PaperSignal $(jq -r .date pages/latest.json)"
-            auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-            echo "::add-mask::$auth"
-            git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:main
-          fi
-          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
-        if: steps.plan.outputs.publish == 'true'
-        with:
-          path: pages
   deploy:
-    needs: build
-    if: needs.build.outputs.publish == 'true'
+    if: github.ref == 'refs/heads/main' && github.repository == 'liujianyu0824/papersignal'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
+      contents: read
       pages: write
       id-token: write
-      contents: read
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: ${{ needs.build.outputs.revision }}
           persist-credentials: false
-      - name: Verify deployment revision
+      - name: Check local build and stage static files
         run: |
           test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
-          node app/build.mjs --pages
+          node app/build.mjs --pages --public-only
+          cmp index.html pages/index.html
+          cmp latest.json pages/latest.json
+          cp index.html latest.json pages/
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: pages
       - id: pages
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
       - name: Check live issue and figures
