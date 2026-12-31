@@ -1,0 +1,25 @@
+name: PaperSignal weekly
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/weekly.yml']
+permissions:
+  contents: read
+concurrency:
+  group: papersignal
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: node app/build.mjs --pages
+      - run: bash cloud/model.sh
+      - name: Verify Chinese generation and arXiv
+        run: |
+          curl -fsS --retry 3 'https://arxiv.org/list/cs.IR/recent?show=2000' | grep 'list-title' | wc -l
+          curl -fsS http://127.0.0.1:8088/v1/chat/completions -H 'Content-Type: application/json' -d '{"messages":[{"role":"user","content":"用中文解释广告召回的目标，限30字。"}],"max_tokens":96}' | jq -er '.choices[0].message.content'
