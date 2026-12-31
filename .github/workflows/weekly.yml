@@ -12,14 +12,15 @@ concurrency:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - run: node app/build.mjs --pages
+      - run: pip install --disable-pip-version-check -r cloud/requirements.txt
       - run: bash cloud/model.sh
-      - name: Verify Chinese generation and arXiv
+      - name: Preview a real paper without publishing
         run: |
-          curl -fsS --retry 3 'https://arxiv.org/list/cs.IR/recent?show=2000' | grep 'list-title' | wc -l
-          curl -fsS http://127.0.0.1:8088/v1/chat/completions -H 'Content-Type: application/json' -d '{"messages":[{"role":"user","content":"用中文解释广告召回的目标，限30字。"}],"max_tokens":96}' | jq -er '.choices[0].message.content'
+          python -u cloud/weekly.py --preview
+          node app/build.mjs --pages
+          jq -r '.papers[0] | .title, .result, .sections[0][1]' "$(ls app/issues/*.json | tail -1)"
