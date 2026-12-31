@@ -88,12 +88,16 @@ function publish(name,contents){
   renameSync(name+'.tmp',name)
 }
 for(const issue of issues)publish(`../周报-${issue.date}.md`,issue.markdown)
-publish('../index.html',page(false))
+if(!process.argv.includes('--pages'))publish('../offline.html',page(false))
 export function buildPages(){
   mkdirSync('../pages/figures',{recursive:true})
   const site=page(true)
   assert(!/(\/Users\/|file:\/\/|github_pat_|gh[pousr]_[a-zA-Z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/i.test(site),'公开版本含有本机路径或敏感字段，请核查')
   publicFiles.set('index.html',Buffer.from(site))
+  publish('../index.html',site)
+  const latest=issues[0]
+  const digest={date:latest.date,number:latest.number,headline:latest.headline,summary:latest.summary,intro:latest.intro,papers:latest.papers.map(({id,name,company,title,brief,trial,result,limit,topics,figure})=>({id,name,company,title,brief,trial,result,limit,topics:Object.keys(topics),figure:figure?.file}))}
+  publicFiles.set('latest.json',Buffer.from(JSON.stringify(digest,null,2)+'\n'))
   for(const [file,contents] of publicFiles)publish('../pages/'+file,contents)
   return issues[0]
 }
